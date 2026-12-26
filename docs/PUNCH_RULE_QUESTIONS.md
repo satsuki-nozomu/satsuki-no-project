@@ -1,6 +1,6 @@
 # 《打拳》规则口径与待确认问题
 
-唯一规则依据是随任务提供的玩家手册，原文保存为 [`games-src/punch/manual.md`](../games-src/punch/manual.md)（365 行，SHA-256 `076c01675f78a79cea687186372f91e8c034f6a0f298aa8e48937491bdb6f009`）。规则介绍页按手册原文完整展示，并在文末另设“待确认问题与当前实现口径”黄色附录。本文件是给后续维护者的独立清单，不修改手册原文。
+唯一规则依据是玩家手册，原文保存为 [`games-src/punch/manual.md`](../games-src/punch/manual.md)（365 行，SHA-256 `076c01675f78a79cea687186372f91e8c034f6a0f298aa8e48937491bdb6f009`）。公开规则介绍页只展示手册原文与目录；本文件与 `rule-notes.json` 是只留在仓库内的维护者口径记录，不渲染到网站，也不修改手册原文。
 
 所有可配置口径都在 [`assets/games/punch/rules.js`](../assets/games/punch/rules.js) 顶部的 `DEFAULT_CONFIG`。构造对局时可覆盖：
 
@@ -12,7 +12,7 @@ const controller = new PunchController({
 });
 ```
 
-`normalizeConfig()` 会校验每个值；没有传入的键使用下表默认值。当前对战页使用默认配置，规则介绍页的附录直接由 [`games-src/punch/rule-notes.json`](../games-src/punch/rule-notes.json) 生成。
+`normalizeConfig()` 会校验每个值；没有传入的键使用下表默认值。当前对战页使用默认配置。下表与 [`games-src/punch/rule-notes.json`](../games-src/punch/rule-notes.json) 保持同步，仅作维护记录。
 
 ## 默认配置一览
 

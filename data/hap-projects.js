@@ -1,14 +1,14 @@
 /*
  * 皐月ノPROJECT · hap项目栏目
- * 这里的 hap项目指用户制作的 HarmonyOS 系统安装包（HAP）。
- * 当前只有 ebookreader 一个真实项目；新增条目时在 cards 数组里追加同结构对象。
+ * 这里的 hap项目指在 DSH 辅助下打包的 HarmonyOS 系统安装包（HAP）。
+ * 新增条目时在 cards 数组里追加同结构对象。
  * slug 仅使用小写英文、数字和连字符；externalUrl 为空时不显示外链按钮。
  */
 window.SATSUKI_HAP_PROJECTS = {
   "eyebrow": "HAP PROJECTS · 03",
   "headline": "把好用的工具，装进一枚鸿蒙 HAP。",
-  "intro": "这里收录我制作的 HarmonyOS 应用安装包（HAP）。每个项目都有自己的静态详情页，并可直接前往 GitHub 查看源码、发行说明与安装包。",
-  "note": "“hap项目”收录面向 HarmonyOS 的应用安装包；安装前请先阅读仓库中的签名与侧载说明。",
+  "intro": "这里收录在 DSH 辅助下打包的 HarmonyOS 应用安装包（HAP）。每个项目都有自己的静态详情页，并可直接前往 GitHub 查看源码、发行说明与安装包。",
+  "note": "“hap项目”收录在 DSH 辅助下打包的 HarmonyOS 应用安装包；HAP 为未签名构建，安装前请先阅读仓库中的签名与侧载说明。",
   "cards": [
     {
       "slug": "ebookreader",
@@ -16,24 +16,25 @@ window.SATSUKI_HAP_PROJECTS = {
       "status": "已完成",
       "year": "2026",
       "palette": "amber",
-      "summary": "基于 HarmonyOS NEXT 与 ArkTS 的本地电子书阅读器，支持 EPUB、TXT 等格式；最新版 v1.4.0 带来离线手册、阅读统计与 BGM。",
+      "summary": "面向 HarmonyOS NEXT 的本地电子书阅读器：以文件夹和标签整理书库，支持多种电子书格式，并内置阅读统计、书签批注与本地背景音乐。",
       "tags": [
         "HarmonyOS",
         "HAP",
         "电子书"
       ],
       "body": [
-        "“みゃー姉”是一款基于 HarmonyOS NEXT、Stage 模型与 ArkTS / ArkUI 的本地电子书阅读器。它支持导入 EPUB、TXT 等多种格式，把书架、阅读进度、书签与批注保存在应用本地。",
-        "当前 v1.4.0 版本支持按字符锚点恢复阅读进度、有效阅读计时、统计图表、本地 BGM 与《食用指北》离线手册，并保留文件夹分组、阅读主题与 TXT 转换等能力。应用不申请网络权限，也没有广告或统计上报。"
+        "“みゃー姉”是一款基于 HarmonyOS NEXT、Stage 模型与 ArkTS / ArkUI 的本地电子书阅读器。书籍与阅读数据全部保存在本机：应用不申请网络权限，不加载远程图片，不上传数据，也没有广告或统计上报。",
+        "它支持导入 EPUB、TXT、HTML、Markdown、FB2、FBZ、CBZ 等格式，可通过书架、文件夹、标签与搜索整理书库；阅读时可调整字体、字号、主题与版式，使用目录、书签、全文搜索和不同颜色的批注。",
+        "应用还提供有效阅读时长与字数统计、CSV / JSON 导出、本地背景音乐、TXT 转换与拆分，以及 JSON 备份与恢复。内置的《食用指北》使用手册也能像普通电子书一样阅读、搜索和批注。"
       ],
-      "notesTitle": "版本与安装",
+      "notesTitle": "安装与仓库",
       "notes": [
-        "当前版本为 v1.4.0；最终 HAP 位于仓库 dist/ebookreader-entry-default-unsigned.hap。",
-        "构建产物是未签名 HAP，安装前需要在 DevEco Studio 配置签名，或使用调试助手完成自动签名。",
-        "应用面向 HarmonyOS NEXT，最低兼容 API 12；当前交付尚未在真机或模拟器上完成安装验证。"
+        "安装包、源代码与发行说明都发布在 GitHub 仓库，下载与兼容性说明以仓库中的 Releases 和 README 为准。",
+        "HAP 为未签名构建，不能直接安装；请使用 DevEco Studio 完成签名，或通过调试助手自动签名后再安装。",
+        "应用已在 HarmonyOS 手机上完成实机验证，面向 HarmonyOS NEXT。"
       ],
       "externalUrl": "https://github.com/satsuki-nozomu/ebookreader",
-      "entryNote": "项目源码、发行说明与 HAP 安装包都在 GitHub 仓库中；当前 HAP 未签名，请先阅读仓库说明并完成签名再安装。"
+      "entryNote": "项目源码、发行说明与 HAP 安装包都在 GitHub 仓库中；未签名的 HAP 需先按仓库说明完成签名再安装。"
     }
   ]
 };

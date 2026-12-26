@@ -659,28 +659,17 @@ def game_tabs(handbook_href: str, play_href: str, active: str) -> str:
 
 
 def render_punch_rulebook() -> str:
-    """Embed the complete manual (from the supplied Markdown) plus the disclosed rule-interpretation notes."""
+    """Embed the complete player manual rendered from the source Markdown."""
     manual_text = (PUNCH_SRC / "manual.md").read_text(encoding="utf-8-sig")
     result = md_lite.render_manual(manual_text, heading_offset=1)
-    notes = json.loads((PUNCH_SRC / "rule-notes.json").read_text(encoding="utf-8-sig"))
     toc = "".join(
         f'<li><a href="#{esc(item["id"])}">{esc(item["label"])}</a></li>' for item in result.toc
     )
-    rows = []
-    for index, note in enumerate(notes, start=1):
-        rows.append(
-            "<tr>"
-            f'<td class="rule-note-num">{index:02d}</td>'
-            f'<td><strong>{esc(note["question"])}</strong></td>'
-            f'<td>{esc(note["decision"])}</td>'
-            f'<td><code>{esc(note["switch"])}</code></td>'
-            "</tr>"
-        )
     return f"""
 <section class="punch-manual" id="manual" aria-label="《打拳》玩家手册全文">
   <div class="punch-manual__banner">
-    <p class="eyebrow">PLAYER HANDBOOK / 完整规则</p>
-    <p>以下是随任务提供的《打拳》玩家手册全文，未删节；规则表、示例与 40 条 FAQ 均按原文展示。黄色口径表是实现补充，不是手册原文。窄屏下表格可在自己的框内左右滑动查看全部列。</p>
+    <p class="eyebrow">PLAYER HANDBOOK / 玩家手册</p>
+    <p>《打拳》玩家手册全文。窄屏下，规则表格可在框内左右滑动查看。</p>
   </div>
   <nav class="punch-manual-toc" aria-label="玩家手册目录">
     <p class="punch-manual-toc__label">手册目录</p>
@@ -689,18 +678,6 @@ def render_punch_rulebook() -> str:
   <div class="punch-manual__content">
     {result.html}
   </div>
-  <section class="punch-rule-notes" id="rule-notes" aria-labelledby="punch-rule-notes-title">
-    <p class="eyebrow">IMPLEMENTATION NOTES / 规则口径</p>
-    <h3 id="punch-rule-notes-title">待确认问题与当前实现口径</h3>
-    <p>手册未写明或可能有不同理解的地方，先按最保守、最接近原文的方式实现，并保留为 <code>assets/games/punch/rules.js</code> 的可配置项。这一节不是手册原文；修改配置后从下一局生效。</p>
-    <div class="md-table-wrap" tabindex="0" role="region" aria-label="实现口径与待确认问题（可横向滚动）">
-      <table class="md-table rule-notes-table">
-        <thead><tr><th scope="col">#</th><th scope="col">待确认问题</th><th scope="col">当前保守口径</th><th scope="col">配置开关</th></tr></thead>
-        <tbody>{"".join(rows)}</tbody>
-      </table>
-    </div>
-    <p class="punch-rule-notes__foot">待确认问题的独立文档位于仓库 <code>docs/PUNCH_RULE_QUESTIONS.md</code>；默认配置与所有开关见 <code>assets/games/punch/rules.js</code> 顶部的 <code>DEFAULT_CONFIG</code>。</p>
-  </section>
 </section>
 """
 

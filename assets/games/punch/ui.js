@@ -89,6 +89,47 @@
     if (el.dialog && el.dialog.open) el.dialog.close();
   }
 
+  function gameInProgress() {
+    return !!(ui.controller && ui.controller.phase !== 'gameover');
+  }
+
+  function confirmDiscard(message) {
+    if (!gameInProgress()) return true;
+    return window.confirm(message);
+  }
+
+  function requestStartGame() {
+    if (!confirmDiscard('当前对局进度不会保留。确定重新开始吗？')) return;
+    startGame();
+  }
+
+  function requestReturnToSetup() {
+    if (!confirmDiscard('当前对局进度不会保留。确定结束对局并返回设置吗？')) return;
+    returnToSetup();
+  }
+
+  function onBeforeUnload(event) {
+    if (!gameInProgress()) return undefined;
+    event.preventDefault();
+    event.returnValue = '当前对局进度不会保留。刷新、关闭或离开此页后需要重新开始。';
+    return event.returnValue;
+  }
+
+  function onDocumentLinkClick(event) {
+    if (!gameInProgress() || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!anchor) return;
+    if (anchor.hasAttribute('download')) return;
+    if (anchor.target && anchor.target !== '_self') return;
+    var destination;
+    try { destination = new URL(anchor.href, window.location.href); } catch (error) { return; }
+    if (destination.pathname === window.location.pathname && destination.search === window.location.search) return;
+    if (window.confirm('当前对局进度不会保留。确定离开本页吗？')) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   function shortName(player) {
     if (player.isHuman) return '你';
     return '机' + player.id.slice(1);
@@ -515,8 +556,10 @@
       byCell[key].push(p);
     });
     var html = '<div class="punch-layers">';
-    for (var h = board.maxHeight; h >= 0; h--) {
+    // 低层在上、高层在下：初始的 H0 与常用低层不会被一排排空层推到后面。
+    for (var h = 0; h <= board.maxHeight; h++) {
       var hereCount = 0;
+      var hereGroups = [];
       var grid = '<div class="punch-corner" aria-hidden="true"></div>';
       for (var cx = 0; cx < board.cols; cx++) grid += '<span class="punch-col-label" aria-hidden="true">x=' + cx + '</span>';
       for (var y = 0; y < board.rows; y++) {
@@ -524,6 +567,7 @@
         for (var x = 0; x < board.cols; x++) {
           var occupants = byCell[x + ',' + y + ',' + h] || [];
           hereCount += occupants.length;
+          if (occupants.length) hereGroups.push({ x: x, y: y, players: occupants });
           var tokens = occupants.map(function (p) {
             var cls = 'punch-token ' + (p.isHuman ? 'punch-token--human' : 'punch-token--bot') +
               (state.currentActorId === p.id && state.status === 'action' ? ' is-current' : '') +
@@ -534,8 +578,14 @@
           grid += '<div class="punch-cell' + (occupants.length ? ' has-player' : '') + '" role="gridcell" aria-label="' + escapeHtml(label) + '">' + tokens + '</div>';
         }
       }
+      var roster = hereGroups.map(function (group) {
+        return '<p class="punch-layer__group">' +
+          '<span class="punch-layer__group-coords">H' + h + ' · 水平位置 (' + group.x + ', ' + group.y + ')</span>' +
+          '<span class="punch-layer__group-names">' + group.players.map(function (p) { return escapeHtml(p.name); }).join('、') + '</span></p>';
+      }).join('');
       html += '<section class="punch-layer' + (hereCount ? '' : ' is-empty') + '" aria-label="高度层 H' + h + '">' +
-        '<div class="punch-layer__head"><span class="punch-layer__height">H' + h + (h === 0 ? ' · 地面' : '') + '</span><span class="punch-layer__meta">' + (hereCount ? hereCount + ' 人' : '无人') + '</span></div>' +
+        '<div class="punch-layer__head"><span class="punch-layer__height">H' + h + (h === 0 ? ' · 地面' : '') + '</span><span class="punch-layer__meta">' + (hereCount ? hereCount + ' 人 · ' + hereGroups.length + ' 处' : '无人') + '</span></div>' +
+        (roster ? '<div class="punch-layer__roster" aria-label="H' + h + ' 层同格玩家">' + roster + '</div>' : '') +
         '<div class="punch-layer__grid" role="grid" aria-label="H' + h + ' 层：' + board.cols + '×' + board.rows + ' 个位置格" style="--cols:' + board.cols + '">' + grid + '</div></section>';
     }
     html += '</div>';
@@ -586,8 +636,8 @@
     var commandBtn = target.closest('[data-command]');
     if (commandBtn) {
       var command = commandBtn.getAttribute('data-command');
-      if (command === 'restart') { startGame(); return; }
-      if (command === 'setup') { returnToSetup(); return; }
+      if (command === 'restart') { requestStartGame(); return; }
+      if (command === 'setup') { requestReturnToSetup(); return; }
       if (command === 'next-round') {
         safeCall(function () { ui.controller.nextRound(); });
         return;
@@ -631,8 +681,8 @@
     }
 
     el.start.addEventListener('click', startGame);
-    el.restart.addEventListener('click', startGame);
-    el.end.addEventListener('click', returnToSetup);
+    el.restart.addEventListener('click', requestStartGame);
+    el.end.addEventListener('click', requestReturnToSetup);
     el.botCount.addEventListener('change', function () { updateSettingsFromControls('setup'); });
     el.difficulty.addEventListener('change', function () { updateSettingsFromControls('setup'); });
     el.setupSpeed.addEventListener('change', function () {
@@ -652,6 +702,8 @@
       if (event.target === el.dialog) { closeDialog(); }
     });
     el.dialog.addEventListener('close', function () { ui.dialogGroup = null; });
+    window.addEventListener('beforeunload', onBeforeUnload);
+    document.addEventListener('click', onDocumentLinkClick, true);
     renderAll();
   }
 

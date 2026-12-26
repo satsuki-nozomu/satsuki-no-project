@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import html
-import json
 import re
 import sys
 import unittest
@@ -68,16 +66,11 @@ class PunchContentTests(unittest.TestCase):
         ):
             self.assertIn(heading, self.rendered.html)
 
-    def test_rule_notes_are_rendered_separately_from_the_manual(self) -> None:
-        notes = json.loads((ROOT / "games-src" / "punch" / "rule-notes.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(len(notes), 17)
+    def test_public_manual_has_no_development_or_handoff_notes(self) -> None:
         rulebook = build.render_punch_rulebook()
         self.assertIn('id="manual"', rulebook)
-        self.assertIn("待确认问题与当前实现口径", rulebook)
-        self.assertIn("这一节不是手册原文", rulebook)
-        for note in notes:
-            self.assertIn(html.escape(note["question"]), rulebook)
-            self.assertIn(html.escape(note["switch"]), rulebook)
+        for public_exclusion in ("待确认问题", "实现口径", "rule-notes", "PUNCH_RULE_QUESTIONS", "随任务"):
+            self.assertNotIn(public_exclusion, rulebook)
 
     def test_builder_generates_handbook_and_play_pages(self) -> None:
         detail = self.outputs["games/da-quan/index.html"]
@@ -89,7 +82,8 @@ class PunchContentTests(unittest.TestCase):
         self.assertIn('id="punch-manual-title"', detail)
         self.assertIn('id="manual-section-4-2"', detail)
         self.assertEqual(detail.count('class="md-table md-cols-'), 5)
-        self.assertIn('class="md-table rule-notes-table"', detail)
+        self.assertNotIn('rule-notes-table', detail)
+        self.assertNotIn("待确认问题", detail)
         for asset in ("rules.js", "ai.js", "controller.js", "ui.js", "punch.css"):
             self.assertIn(asset, play)
         for element_id in (
@@ -100,6 +94,7 @@ class PunchContentTests(unittest.TestCase):
             "punch-players-body",
             "punch-board-body",
             "punch-log",
+            "punch-progress-note",
             "punch-action-dialog",
         ):
             self.assertIn(f'id="{element_id}"', play)
@@ -107,6 +102,22 @@ class PunchContentTests(unittest.TestCase):
         self.assertIn('href="../"', play)
         self.assertIn('href="./"', play)
         self.assertIn("games/da-quan/play/index.html", self.outputs)
+
+    def test_removed_placeholder_cards_and_updated_public_copy(self) -> None:
+        for removed in ("games/slate-solitaire/index.html", "games/lamp-path/index.html", "games/night-train-notes/index.html"):
+            self.assertNotIn(removed, self.outputs)
+        games_list = self.outputs["games/index.html"]
+        for gone in ("霜窗接龙", "灯影寻径", "夜行列车记录"):
+            self.assertNotIn(gone, games_list)
+        home = self.outputs["index.html"]
+        self.assertIn("DSH 辅助", home)
+        self.assertNotIn("亲手打包", home)
+        self.assertNotIn("占位", home)
+        hap = self.outputs["hap-projects/ebookreader/index.html"]
+        for stale in ("v1.4.0", "API 12", "尚未在真机", "当前版本"):
+            self.assertNotIn(stale, hap)
+        self.assertIn("文件夹", hap)
+        self.assertIn("本地背景音乐", hap)
 
 
 if __name__ == "__main__":

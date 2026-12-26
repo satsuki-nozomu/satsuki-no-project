@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f8fc">
-  <meta name="description" content="基于 HarmonyOS NEXT 与 ArkTS 的本地电子书阅读器，支持 EPUB、TXT 等格式；最新版 v1.4.0 带来离线手册、阅读统计与 BGM。">
+  <meta name="description" content="面向 HarmonyOS NEXT 的本地电子书阅读器：以文件夹和标签整理书库，支持多种电子书格式，并内置阅读统计、书签批注与本地背景音乐。">
   <title>みゃー姉 — 本地电子书阅读器 · hap项目｜皐月ノPROJECT</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
   <script>
@@ -49,7 +49,7 @@
           <p class="menu-panel__eyebrow">SITE INDEX</p>
           <p class="menu-panel__title">站内索引</p>
         </div>
-        <nav aria-label="站内菜单"><ul class="menu-list"><li><a class="menu-link" href="../../project-intro/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5c2.8-.8 5.4-.3 8 1.7v12c-2.6-2-5.2-2.5-8-1.7z"/><path d="M20 5.5c-2.8-.8-5.4-.3-8 1.7v12c2.6-2 5.2-2.5 8-1.7z"/></svg></span><span class="menu-link__copy"><strong>项目介绍</strong><small>认识这座小站，以及它正在收集的每一件小事。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link" href="../../games/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.2 8.5h7.6a5 5 0 0 1 4.8 3.7l1 4.1a3 3 0 0 1-5.3 2.7l-1.4-2H9.1l-1.4 2a3 3 0 0 1-5.3-2.7l1-4.1a5 5 0 0 1 4.8-3.7Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="14" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="menu-link__copy"><strong>小游戏</strong><small>用几分钟的巧思，换一段轻松的游戏时间。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link is-active" href="../" aria-current="page"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="m4.3 7.3 7.7 4.3 7.7-4.3M12 11.6v9.2"/></svg></span><span class="menu-link__copy"><strong>hap项目</strong><small>我制作的 HarmonyOS 应用安装包（HAP）。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></nav>
+        <nav aria-label="站内菜单"><ul class="menu-list"><li><a class="menu-link" href="../../project-intro/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5c2.8-.8 5.4-.3 8 1.7v12c-2.6-2-5.2-2.5-8-1.7z"/><path d="M20 5.5c-2.8-.8-5.4-.3-8 1.7v12c2.6-2 5.2-2.5 8-1.7z"/></svg></span><span class="menu-link__copy"><strong>项目介绍</strong><small>认识这座小站，以及它正在收集的每一件小事。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link" href="../../games/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.2 8.5h7.6a5 5 0 0 1 4.8 3.7l1 4.1a3 3 0 0 1-5.3 2.7l-1.4-2H9.1l-1.4 2a3 3 0 0 1-5.3-2.7l1-4.1a5 5 0 0 1 4.8-3.7Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="14" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="menu-link__copy"><strong>小游戏</strong><small>用几分钟的巧思，换一段轻松的游戏时间。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link is-active" href="../" aria-current="page"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="m4.3 7.3 7.7 4.3 7.7-4.3M12 11.6v9.2"/></svg></span><span class="menu-link__copy"><strong>hap项目</strong><small>在 DSH 辅助下打包的 HarmonyOS 应用安装包（HAP）。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></nav>
         <p class="menu-panel__foot">沿着栏目慢慢走，每一张卡片都能单独打开。</p>
       </div>
     </div>
@@ -76,7 +76,7 @@
             <span class="meta-item">HAP / 01</span>
           </div>
           <h1>みゃー姉 — 本地电子书阅读器</h1>
-          <p class="detail-summary">基于 HarmonyOS NEXT 与 ArkTS 的本地电子书阅读器，支持 EPUB、TXT 等格式；最新版 v1.4.0 带来离线手册、阅读统计与 BGM。</p>
+          <p class="detail-summary">面向 HarmonyOS NEXT 的本地电子书阅读器：以文件夹和标签整理书库，支持多种电子书格式，并内置阅读统计、书签批注与本地背景音乐。</p>
           <ul class="tag-list" aria-label="标签"><li>HarmonyOS</li><li>HAP</li><li>电子书</li></ul>
 
         </header>
@@ -85,21 +85,21 @@
 
         <section class="detail-section" id="about">
           <h2>项目小记</h2>
-          <p>“みゃー姉”是一款基于 HarmonyOS NEXT、Stage 模型与 ArkTS / ArkUI 的本地电子书阅读器。它支持导入 EPUB、TXT 等多种格式，把书架、阅读进度、书签与批注保存在应用本地。</p><p>当前 v1.4.0 版本支持按字符锚点恢复阅读进度、有效阅读计时、统计图表、本地 BGM 与《食用指北》离线手册，并保留文件夹分组、阅读主题与 TXT 转换等能力。应用不申请网络权限，也没有广告或统计上报。</p>
+          <p>“みゃー姉”是一款基于 HarmonyOS NEXT、Stage 模型与 ArkTS / ArkUI 的本地电子书阅读器。书籍与阅读数据全部保存在本机：应用不申请网络权限，不加载远程图片，不上传数据，也没有广告或统计上报。</p><p>它支持导入 EPUB、TXT、HTML、Markdown、FB2、FBZ、CBZ 等格式，可通过书架、文件夹、标签与搜索整理书库；阅读时可调整字体、字号、主题与版式，使用目录、书签、全文搜索和不同颜色的批注。</p><p>应用还提供有效阅读时长与字数统计、CSV / JSON 导出、本地背景音乐、TXT 转换与拆分，以及 JSON 备份与恢复。内置的《食用指北》使用手册也能像普通电子书一样阅读、搜索和批注。</p>
         </section>
 
 
 
         <section class="detail-section" id="notes">
-          <h2>版本与安装</h2>
-          <ul class="note-list"><li>当前版本为 v1.4.0；最终 HAP 位于仓库 dist/ebookreader-entry-default-unsigned.hap。</li><li>构建产物是未签名 HAP，安装前需要在 DevEco Studio 配置签名，或使用调试助手完成自动签名。</li><li>应用面向 HarmonyOS NEXT，最低兼容 API 12；当前交付尚未在真机或模拟器上完成安装验证。</li></ul>
+          <h2>安装与仓库</h2>
+          <ul class="note-list"><li>安装包、源代码与发行说明都发布在 GitHub 仓库，下载与兼容性说明以仓库中的 Releases 和 README 为准。</li><li>HAP 为未签名构建，不能直接安装；请使用 DevEco Studio 完成签名，或通过调试助手自动签名后再安装。</li><li>应用已在 HarmonyOS 手机上完成实机验证，面向 HarmonyOS NEXT。</li></ul>
         </section>
 
         <section class="entry-box" id="entry" aria-labelledby="entry-title">
           <div class="entry-box__copy">
             <p class="eyebrow">ENTRY / 项目入口</p>
             <h2 id="entry-title">项目入口</h2>
-            <p>项目源码、发行说明与 HAP 安装包都在 GitHub 仓库中；当前 HAP 未签名，请先阅读仓库说明并完成签名再安装。</p>
+            <p>项目源码、发行说明与 HAP 安装包都在 GitHub 仓库中；未签名的 HAP 需先按仓库说明完成签名再安装。</p>
           </div>
           <div class="entry-box__action"><a class="btn btn--primary" href="https://github.com/satsuki-nozomu/ebookreader" target="_blank" rel="noopener noreferrer">打开外部项目 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
         </section>
@@ -130,7 +130,7 @@
             <ul class="toc-nav">
               <li><a class="toc-link is-active" data-spy-link href="#about">项目小记</a></li>
 
-              <li><a class="toc-link" data-spy-link href="#notes">版本与安装</a></li>
+              <li><a class="toc-link" data-spy-link href="#notes">安装与仓库</a></li>
               <li><a class="toc-link" data-spy-link href="#entry">项目入口</a></li>
             </ul>
           </nav>

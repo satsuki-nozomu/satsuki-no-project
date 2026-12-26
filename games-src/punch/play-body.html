@@ -89,6 +89,11 @@
         </div>
       </div>
 
+      <p class="punch-progress-note" id="punch-progress-note" role="note">
+        <strong>对局进度不会保留</strong>
+        <span>对局只存在于当前页面。刷新、关闭或离开此页都会丢失当前进度；机器人数量、难度与加速设置会保留在本机。</span>
+      </p>
+
       <div class="punch-grid">
         <section class="punch-panel punch-command" id="punch-command" aria-labelledby="punch-command-title">
           <h2 class="sr-only" id="punch-command-title">当前回合操作台</h2>
@@ -125,7 +130,7 @@
             </div>
             <span class="punch-panel__hint">每层网格坐标对齐；同格可叠放多名玩家</span>
           </div>
-          <p class="punch-board__legend"><span class="punch-token punch-token--human">你</span> 人类玩家 <span class="punch-token punch-token--bot">机1</span> 机器人 · 高亮描边 = 当前行动者。同一水平位置 (x, y) 在不同高度层中位于相同的格位。</p>
+          <p class="punch-board__legend"><span class="punch-token punch-token--human">你</span> 人类玩家 <span class="punch-token punch-token--bot">机1</span> 机器人 · 高亮描边 = 当前行动者。较低的高度层显示在上方，向下依次升高；每层先列出同格玩家、层数与水平位置，同一位置 (x, y) 在各层中上下对齐。</p>
           <div id="punch-board-body" class="punch-board__body"></div>
         </section>
 

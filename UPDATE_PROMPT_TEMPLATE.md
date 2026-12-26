@@ -2,7 +2,7 @@
 
 直接复制下面的一句话模板给 Agent 即可。请把方括号内容换成真实信息，并保持栏目名与状态用词准确。
 
-> 栏目约定：`hap项目` 指用户制作的 HarmonyOS 系统安装包（HAP），当前只有 `ebookreader` 这一个真实项目（<https://github.com/satsuki-nozomu/ebookreader>）。除用户明确提供新的 HAP 项目外，不要向该栏目添加占位卡片。
+> 栏目约定：`hap项目` 指在 DSH 辅助下打包的 HarmonyOS 系统安装包（HAP），当前只有 `ebookreader` 这一个真实项目（<https://github.com/satsuki-nozomu/ebookreader>）。除用户明确提供新的 HAP 项目外，不要向该栏目添加占位卡片。
 
 ## 一句话：新增卡片
 

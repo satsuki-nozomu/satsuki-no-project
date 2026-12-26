@@ -43,7 +43,7 @@ window.SATSUKI_SITE = {
       "icon": "cube",
       "code": "HAP",
       "palette": "amber",
-      "description": "我制作的 HarmonyOS 应用安装包（HAP）。",
+      "description": "在 DSH 辅助下打包的 HarmonyOS 应用安装包（HAP）。",
       "dataFile": "data/hap-projects.js",
       "dataGlobal": "SATSUKI_HAP_PROJECTS"
     }

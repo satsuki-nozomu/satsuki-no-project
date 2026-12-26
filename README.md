@@ -18,7 +18,7 @@
 | 小游戏 | `games` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/games/> |
 | hap项目 | `hap-projects` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/> |
 
-根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 5 张卡片：`hap项目` 收录 1 个真实的 HarmonyOS 安装包项目；`小游戏` 有 1 个真实可玩的本地人机对战《打拳》，另有 3 张原创占位卡片。
+根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 2 张卡片，两个栏目各 1 张，均为可直接体验或获取的项目：`小游戏` 是本地人机对战《打拳》，`hap项目` 是 HarmonyOS 应用《みゃー姉》。
 
 > **hap项目 = HarmonyOS 系统安装包（HAP）。** 当前只有一个真实项目：[みゃー姉 — 本地电子书阅读器](https://github.com/satsuki-nozomu/ebookreader)，其 HAP 位于仓库 `dist/ebookreader-entry-default-unsigned.hap`；该包尚未签名，安装前请按仓库 README 完成签名。
 
@@ -27,9 +27,6 @@
 | 栏目 | 卡片 slug | 卡片详情地址 |
 | --- | --- | --- |
 | 小游戏 | `da-quan` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册；[人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)） |
-| 小游戏 | `slate-solitaire` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/slate-solitaire/> |
-| 小游戏 | `lamp-path` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/lamp-path/> |
-| 小游戏 | `night-train-notes` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/night-train-notes/> |
 | hap项目 | `ebookreader` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/ebookreader/> |
 
 ## 目录结构
@@ -43,7 +40,6 @@ satsuki_no_project/
 │  ├─ da-quan/
 │  │  ├─ index.html            # 《打拳》卡片详情：完整规则手册（由构建脚本生成）
 │  │  └─ play/index.html       # 《打拳》本地人机对战（由构建脚本生成）
-│  └─ <其他卡片slug>/index.html
 ├─ hap-projects/
 │  ├─ index.html               # hap项目卡片列表
 │  └─ <卡片slug>/index.html    # 静态卡片详情（由构建脚本生成）
@@ -61,9 +57,9 @@ satsuki_no_project/
 ├─ games-src/punch/
 │  ├─ manual.md                # 用户提供的完整玩家手册原文（365 行）
 │  ├─ play-body.html           # 对战页正文模板
-│  └─ rule-notes.json          # 展示在规则页末尾的实现口径与待确认问题
+│  └─ rule-notes.json          # 仓库内维护口径记录（不渲染到公开规则页）
 ├─ tests/punch.test.cjs        # 规则 / AI / 控制器测试（仅开发用 Node，不是站点依赖）
-├─ docs/PUNCH_RULE_QUESTIONS.md# 独立的规则口径与待确认问题清单
+├─ docs/PUNCH_RULE_QUESTIONS.md# 仓库内维护者口径记录（不渲染到公开站点）
 ├─ tools/
 │  ├─ build.py                 # 标准库静态生成脚本
 │  ├─ md_lite.py               # 手册 Markdown 子集的确定性转换
@@ -121,10 +117,10 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 - 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册与 40 条 FAQ）与 [人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)。
 - 本地玩法：1 名人类玩家 + 1～6 个机器人（默认 3）；1 个机器人是双人模式，2 个以上是多人模式。简单 / 普通 / 困难三档，默认普通。
 - 结构：`assets/games/punch/rules.js` 是纯规则引擎（无 DOM、可在 Node `require`）；`ai.js` 是机器人（猜拳层只做均匀随机，行动层只用公开状态和合法动作）；`controller.js` 是阶段机（猜拳、排序、方向、行动、轮末）；`ui.js` 只做 DOM 渲染与按钮交互。对战页由 `games-src/punch/play-body.html` 模板构建。
-- 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。实现口径表来自 `games-src/punch/rule-notes.json`，独立的待确认清单见 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md)。
-- 设置：机器人数量、难度与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中，刷新重新开始；不联网、无账号、排行或后端。
+- 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。公开规则页只呈现手册原文与目录，不再展示实现口径或待确认清单。
+- 设置：机器人数量、难度与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中；页面内会提示刷新、关闭或离开会丢失进度，并在刷新 / 关闭 / 站内跳转 / 重开 / 结束前弹出确认；不联网、无账号、排行或后端。
 - 机器人只有公开信息与独立随机数；人类每次出拳后才会合并机器人已提前生成的手势。机器人行动默认约 0.9 秒，加速约 0.26 秒，重开 / 结束时会取消待执行计时器。
-- 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页目前采用默认配置。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
+- 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页目前采用默认配置。仅供维护者查阅的口径记录在 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md) 与 `games-src/punch/rule-notes.json`，不会渲染到公开站点。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
 
 ```powershell
 node tests/punch.test.cjs
@@ -318,7 +314,7 @@ gh run view --log-failed
 - [ ] `python tools/build.py --check` 通过，且新卡片目录已生成。
 - [ ] 本地双击 `index.html` 能看到正文和壁纸；或 `python tools/preview.py` 在 `/satsuki-no-project/` 路径下可打开栏目与卡片。
 - [ ] 新卡片的 `<栏目slug>/index.html` 列表与 `<栏目slug>/<卡片slug>/index.html` 详情页存在；顶部导航高亮对应栏目。
-- [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，规则页仍包含完整手册（5 张规则表 / 40 条 FAQ / 待确认清单），本机与窄屏对战流程、设置保存正常。
+- [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，公开规则页仍只包含完整手册（5 张规则表 / 40 条 FAQ），不含开发或交付说明；本机与窄屏对战流程、丢失进度提示和设置保存正常。
 - [ ] 窄屏（≤760px）卡片自动堆叠、无横向滚动条。
 - [ ] `git status` 已包含数据、生成页与必要的预览图；没有把 `.tools/`、`_site/`、token 加入提交。
 - [ ] `git push origin main` 成功；`gh run watch` 显示部署成功；线上每个栏目 URL 与新增卡片 URL 返回正常。
