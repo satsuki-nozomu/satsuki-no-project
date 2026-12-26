@@ -16,9 +16,10 @@
 | --- | --- | --- | --- |
 | 项目介绍 | `project-intro` | 文档式介绍页 | <https://satsuki-nozomu.github.io/satsuki-no-project/project-intro/> |
 | 小游戏 | `games` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/games/> |
+| 小工具 | `tools` | 卡片列表 + 交互工具页 | <https://satsuki-nozomu.github.io/satsuki-no-project/tools/> |
 | hap项目 | `hap-projects` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/> |
 
-根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 2 张卡片，两个栏目各 1 张，均为可直接体验或获取的项目：`小游戏` 是本地人机对战《打拳》，`hap项目` 是 HarmonyOS 应用《みゃー姉》。
+根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 3 张卡片：`小游戏` 是本地人机对战《打拳》，`小工具` 是在浏览器本地运行的《线性方程组求解器》，`hap项目` 是 HarmonyOS 应用《みゃー姉》。
 
 > **hap项目 = HarmonyOS 系统安装包（HAP）。** 当前只有一个真实项目：[みゃー姉 — 本地电子书阅读器](https://github.com/satsuki-nozomu/ebookreader)，其 HAP 位于仓库 `dist/ebookreader-entry-default-unsigned.hap`；该包尚未签名，安装前请按仓库 README 完成签名。
 
@@ -27,6 +28,7 @@
 | 栏目 | 卡片 slug | 卡片详情地址 |
 | --- | --- | --- |
 | 小游戏 | `da-quan` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册；[人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)） |
+| 小工具 | `linear-system-solver` | <https://satsuki-nozomu.github.io/satsuki-no-project/tools/linear-system-solver/> |
 | hap项目 | `ebookreader` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/ebookreader/> |
 
 ## 目录结构
@@ -40,6 +42,10 @@ satsuki_no_project/
 │  ├─ da-quan/
 │  │  ├─ index.html            # 《打拳》卡片详情：完整规则手册（由构建脚本生成）
 │  │  └─ play/index.html       # 《打拳》本地人机对战（由构建脚本生成）
+├─ tools/
+│  ├─ index.html               # 小工具卡片列表
+│  └─ linear-system-solver/
+│     └─ index.html            # 线性方程组求解器（交互工具页，由构建脚本生成）
 ├─ hap-projects/
 │  ├─ index.html               # hap项目卡片列表
 │  └─ <卡片slug>/index.html    # 静态卡片详情（由构建脚本生成）
@@ -47,18 +53,23 @@ satsuki_no_project/
 │  ├─ site.js                  # 网站信息、顶栏栏目、路径、类型
 │  ├─ intro.js                 # 项目介绍：段落、侧栏、TOC、F.A.Q.
 │  ├─ games.js                 # 小游戏栏目文案与卡片数据
+│  ├─ tools.js                 # 小工具栏目文案与卡片数据
 │  └─ hap-projects.js          # hap项目栏目文案与卡片数据
 ├─ assets/
 │  ├─ bg.jpg                   # 全站壁纸（用户提供）
 │  ├─ favicon.svg
 │  ├─ css/style.css            # 全站样式、主题、蒙板、响应式
 │  ├─ js/site.js               # 主题、菜单、目录高亮
-│  └─ games/punch/             # 《打拳》：rules.js / ai.js / controller.js / ui.js / punch.css
+│  ├─ games/punch/             # 《打拳》：rules.js / ai.js / controller.js / ui.js / punch.css
+│  └─ tools/linear-system-solver/  # 求解器：linear-solver.js / cases.js / verifier.js / ui.js / linear-solver.css
 ├─ games-src/punch/
 │  ├─ manual.md                # 用户提供的完整玩家手册原文（365 行）
 │  ├─ play-body.html           # 对战页正文模板
 │  └─ rule-notes.json          # 仓库内维护口径记录（不渲染到公开规则页）
+├─ tools-src/linear-system-solver/body.html # 求解器页面正文模板
 ├─ tests/punch.test.cjs        # 规则 / AI / 控制器测试（仅开发用 Node，不是站点依赖）
+├─ tests/linear-solver.test.cjs # 求解器算法、步骤轨迹与数据核验（仅开发用 Node）
+├─ docs/LINEAR_SOLVER_ANALYSIS.md # 附件 C++ 源码与测试结构分析、JS 移植差异
 ├─ docs/PUNCH_RULE_QUESTIONS.md# 仓库内维护者口径记录（不渲染到公开站点）
 ├─ tools/
 │  ├─ build.py                 # 标准库静态生成脚本
@@ -70,13 +81,13 @@ satsuki_no_project/
 └─ UPDATE_PROMPT_TEMPLATE.md   # 后续更新提示词模板
 ```
 
-生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是栏目与卡片文字的唯一内容源；《打拳》的完整手册唯一来源是 `games-src/punch/manual.md`。HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
+生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是栏目与卡片文字的唯一内容源；《打拳》的完整手册唯一来源是 `games-src/punch/manual.md`；求解器的页面模板在 `tools-src/linear-system-solver/body.html`，算法、用例与交互分别在 `assets/tools/linear-system-solver/` 的本地 JS 中。HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
 
 ## 设计与技术
 
 - 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**站点文案、图形、样式和代码均为本站原创**，真实项目《みゃー姉》的信息按其公开仓库的 README 与发行说明整理，没有复制参考站的文案、题目、项目名或素材。
 - 全站无搜索框、无搜索逻辑、无 React/Vue/Next、无 npm/Node 构建链、无外部 CDN、无外部字体或图标库、无统计/追踪脚本。
-- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》对战外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。《打拳》对人机对战页是本地原生 JavaScript，不联网；关闭 JavaScript 仍能读完整规则，对战页会提示需要启用 JavaScript。
+- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》对战与《线性方程组求解器》的本地计算外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。两者都是本地原生 JavaScript，不联网；关闭 JavaScript 仍能读静态介绍，对战页会提示需要启用 JavaScript，求解器无法计算与展示步骤。
 - 栏目地址为 `/<栏目slug>/`，卡片地址为 `/<栏目slug>/<卡片slug>/`，全部是真实目录中的 `index.html`，不使用 History API，也没有服务端路由。
 - 内部链接、样式、脚本和壁纸全部使用相对路径；`data/site.js` 中仍保留固定配置 `basePath: "/satsuki-no-project"`，用于静态 404 页与本地预览。没有在内部链接里硬编码 GitHub 用户名或完整域名。
 - 全站固定壁纸在 `assets/css/style.css` 中通过 `url("../bg.jpg")` 引用：`background-size: cover; background-position: center; background-attachment: fixed;`；窄屏（≤760px）下改为 `scroll` 以照顾移动端合成性能。
@@ -88,7 +99,7 @@ satsuki_no_project/
 
 ### 方式一：直接双击
 
-双击仓库根目录的 `index.html` 即可。所有链接、样式、脚本、背景图均使用相对路径，`file://` 下可正常浏览。也可以直接打开任意 `games/<卡片slug>/index.html` 或 `hap-projects/<卡片slug>/index.html`。
+双击仓库根目录的 `index.html` 即可。所有链接、样式、脚本、背景图均使用相对路径，`file://` 下可正常浏览。也可以直接打开任意 `games/<卡片slug>/index.html`、`tools/linear-system-solver/index.html` 或 `hap-projects/<卡片slug>/index.html`。
 
 ### 方式二：模拟 GitHub Pages 子路径
 
@@ -127,6 +138,27 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 node tests/punch.test.cjs
 python tests/test_site.py
 ```
+
+## 小工具：《线性方程组求解器》
+
+- 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/tools/linear-system-solver/>。栏目页在 <https://satsuki-nozomu.github.io/satsuki-no-project/tools/>。
+- 功能：支持 n = 1–8 的 Ax = b，表格输入 A、b；选择 8 种算法中的一种，显示当前解向量、绝对/相对残差并代回验证；步骤可上一步、下一步、播放、暂停、重置，也可用滑杆跳到任意一步。移动端的矩阵和测试表在容器内横向滚动。
+- 算法（全部来自附件 `linear_solvers.cpp` 并以原生 JS 移植，不调用 C++）：列主元高斯消元、Doolittle LU（列主元）、Cholesky、Thomas（追赶法）、Jacobi、Gauss-Seidel、SOR、SSOR。没有实现附件之外的 Cramer 规则或 Gauss-Jordan，算法名称与 C++ 源码一一对应。
+- 参数：小数显示精度（2–12 位）、主元容差倍率 k（默认 100，公式 `k × ε × n × max|aᵢⱼ|`）、迭代法的收敛容差 tol、最大迭代次数 maxIter（1–10000）、初值 x₀；SOR/SSOR 额外使用松弛因子 ω（0 < ω < 2）。直接法忽略 x₀ / tol / maxIter / ω。
+- 步骤轨迹：高斯类展示选主元、行交换、消元乘子、回代；LU 展示紧凑工作矩阵、L/U 形成、前代与回代；Cholesky 展示 L 的逐项构造与两次回代；Thomas 展示追赶表、前向消元与反向回代；四种迭代法展示每次迭代的 x 向量、本次更新误差、绝对/相对残差与收敛判据。相邻步骤中变化的元素、选中的列、主元及操作行会高亮，公式区给出必要的乘子、主元或更新式。
+- 测试数据：从 `test_cases.cpp`（与 `test_runner.cpp` / `out.txt` 同一批数据）提取 10 组用例、20 次算法运行（13 次预期成功、5 次预期失败、2 次预期未收敛），原样保留 A、b、精确解、x₀、tol、maxIter、ω、逐项容差与失败关键词，详细分析见 [docs/LINEAR_SOLVER_ANALYSIS.md](docs/LINEAR_SOLVER_ANALYSIS.md)。
+- 页面“运行测试用例”会在浏览器里重跑上述 20 次求解并逐项核验；不是写死的通过状态。算法输入与测试容器在 390 / 320 宽下没有页面级横向溢出，8×8 的矩阵表格在自身滚动容器内横向滑动。
+- 开发文件：`assets/tools/linear-system-solver/linear-solver.js`（纯算法核心 + 步骤生成）、`cases.js`（附件测试数据）、`verifier.js`（逐项核验）、`ui.js`（DOM 与回放）、`linear-solver.css`；页面模板在 `tools-src/linear-system-solver/body.html`，构建分支是 `tools/build.py` 的 `render_linear_solver_page()`。
+- 验证命令（Node 仅本地开发使用，站点运行不依赖 Node / npm / 构建链）：
+
+```powershell
+node tests/linear-solver.test.cjs
+node tests/punch.test.cjs
+python tests/test_site.py
+python tools/build.py --check
+```
+
+已知边界：输入是逐格文本解析的有限数字，不接受符号计算；显示精度只影响渲染、不改变双精度运算；主元/对角阈值使用的是 C++ 同源的相对工程判据，不等价于严格数学奇异判定；迭代法的收敛判据与 C++ 一致，是相对残差判据，不是解误差判据；大规模或病态矩阵可能得到“算法成功但精度有限”的结果。浏览器端不支持超过 10000 次迭代；C++ 本身的“返回最后有限迭代结果”也保留为非可靠解的提示。
 
 ## 维护说明
 
@@ -199,11 +231,12 @@ python tests/test_site.py
 
 5. 访问形式：`https://satsuki-nozomu.github.io/satsuki-no-project/notes/`，卡片详情为 `.../notes/<卡片slug>/`。全部是静态目录。
 
-### 如何向“小游戏”或“hap项目”新增卡片
+### 如何向“小游戏”“小工具”或“hap项目”新增卡片
 
 只改一个数据文件：
 
 - 小游戏 → `data/games.js` 的 `cards` 数组；
+- 小工具 → `data/tools.js` 的 `cards` 数组；
 - hap项目 → `data/hap-projects.js` 的 `cards` 数组。
 
 在 `cards` 数组里追加一个对象，保持 JSON 语法（双引号、对象之间逗号、最后一项后不加逗号）：
@@ -242,6 +275,7 @@ python tests/test_site.py
 | `externalUrl` | 可留空 `""`，或完整 `https://...` 外链；有外链时卡片和详情页同时出现“打开外链”，静态详情页仍然保留 |
 | `entryNote` | 详情页“项目入口”的说明文字 |
 | `gameId` | 可选，目前只支持 `"punch"`。带此值的卡片会多出“开始对战”、玩家手册与本机对战页 `games/<slug>/play/`；普通卡片不要填写 |
+| `toolId` | 可选，目前只支持 `"linear-system-solver"`。带此值的卡片使用 `tools-src/linear-system-solver/body.html` 生成交互工具页；普通卡片不要填写 |
 
 完成数据修改后，在仓库根目录执行：
 
@@ -252,12 +286,27 @@ python tools/build.py --check
 
 构建脚本会自动校验 slug、状态、年份、字段与数据格式，并生成（或清理过期）静态目录：
 
-- 列表页：`games/index.html` 或 `hap-projects/index.html`；
-- 详情页：`games/<卡片slug>/index.html` 或 `hap-projects/<卡片slug>/index.html`；
-- 线上地址：`https://satsuki-nozomu.github.io/satsuki-no-project/games/<卡片slug>/` 或 `.../hap-projects/<卡片slug>/`。
+- 列表页：`games/index.html`、`tools/index.html` 或 `hap-projects/index.html`；
+- 详情页：`games/<卡片slug>/index.html`、`tools/<卡片slug>/index.html` 或 `hap-projects/<卡片slug>/index.html`；
+- 线上地址：`https://satsuki-nozomu.github.io/satsuki-no-project/games/<卡片slug>/`、`.../tools/<卡片slug>/` 或 `.../hap-projects/<卡片slug>/`。
 - `gameId: "punch"` 的卡片还会生成 `games/da-quan/play/index.html`；编辑器中对 `games-src/punch/` 的修改不会直接改写手册，仍由同一个构建脚本嵌入规则页。
+- `toolId: "linear-system-solver"` 的卡片会用 `tools-src/linear-system-solver/body.html` 生成带交互的静态工具页；若新增另一种工具类型，需要扩展 `tools/build.py` 的 `validate_category()`、`render_linear_solver_page()`（或新增对应的渲染函数）与 `build_html_outputs()` 的分支。
 
-**不要直接编辑生成的 `index.html`、`games/index.html`、`hap-projects/index.html`、`games|hap-projects/<slug>/index.html` 或 `games/da-quan/play/index.html`**，下次构建会覆盖。新增、修改、删除普通卡片只需要改数据文件后重跑构建；《打拳》还要改 `games-src/punch/` 与 `assets/games/punch/` 的源文件。
+**不要直接编辑生成的 `index.html`、`games/index.html`、`tools/index.html`、`hap-projects/index.html`、`games|tools|hap-projects/<slug>/index.html` 或 `games/da-quan/play/index.html`**，下次构建会覆盖。新增、修改、删除普通卡片只需要改数据文件后重跑构建；《打拳》还要改 `games-src/punch/` 与 `assets/games/punch/` 的源文件；求解器还要改 `tools-src/linear-system-solver/` 与 `assets/tools/linear-system-solver/` 的源文件。
+
+### 如何新增小工具算法 / 测试用例
+
+当前只有《线性方程组求解器》一种专用工具，以下说明以它为例：
+
+1. **新增算法**：在 `assets/tools/linear-system-solver/linear-solver.js` 的 `ALGORITHMS` 中登记 `{id, name, category, needsIteration, needsOmega, description}`（`category` 为 `"direct"` 或 `"iterative"`）；实现对应的求解函数，返回 `{converged, x, iterations, residual, relativeResidual, message, steps}`；最后在 `solveSystem()` 的 `switch` 中注册。算法函数必须保持纯计算、不得访问 DOM，输入 `A`、`b` 不被原地修改。新算法若要出现在下拉框与测试核验中，只需要登记到 `ALGORITHMS`，页面会自动读取。
+2. **步骤轨迹**：每个 `addStep(steps, phase, title, description, extra)` 的 `extra` 可包含 `formula`、`matrix`、`panels`、`highlight`、`metrics`。`matrix` 与 `panels` 用 `table(id, label, columns, rows)` 生成快照；行列索引从 0 开始，`highlight` 支持 `{rows:[…], cols:[…], pivot:[row,col], cells:[[row,col],…]}`。面板对象也可设置 `highlight`。页面的 `ui.js` 会自动比较相邻步骤同 `id` 的表格并标出变化单元格。修改算法时请同时检查成功、奇异失败、参数失败、达到最大迭代次数等路径都有清晰步骤或消息。
+3. **新增测试用例**：在 `assets/tools/linear-system-solver/cases.js` 的 `CASES` 中增加一组（或在已有组 `runs` 中增加一次运行）。保留来源的 `A`、`b`、`exact`、`options`（`tolerance`、`maxIterations`、`omega`、`initialVector`）；每个 run 包含 `method`、`label` 与 `expectation`：
+   - `kind: "success"`：写 `solutionTolerance`、`relativeResidualTolerance`；直接法再加 `direct: true`、`absoluteResidualTolerance`；
+   - `kind: "failure"`：写 `keywords`，核验 `converged=false`、非空消息且包含任一关键词；
+   - `kind: "not-converged"`：写 `keywords`，核验返回有限最后向量与迭代范围。
+   `verifier.js` 会按原始断言现场核验；不要填写“通过”结果字段。若用例总数或运行次数改变，同步 `tools-src/linear-system-solver/body.html` 的“10 组用例 · 20 次算法运行”文案与本节说明。
+4. **新增/修改工具页面**：页面骨架是 `tools-src/linear-system-solver/body.html`，样式和交互在 `assets/tools/linear-system-solver/`。页面引用资源只走 `tools/build.py` 的 `extra_head` 相对路径注入；不要引入 CDN、外部字体、图标库或 Node 构建依赖。
+5. **验证**：改完运行 `node --check` 对应 JS 文件、`node tests/linear-solver.test.cjs`、`python tests/test_site.py`、`python tools/build.py --check`。只改 JS/CSS 模板时不需要手工改生成页；若改了 `data/tools.js` 或 `body.html`，运行 `python tools/build.py` 重新生成 `tools/index.html` 与 `tools/linear-system-solver/index.html`。
 
 ### 修改“项目介绍”
 
@@ -316,6 +365,7 @@ gh run view --log-failed
 - [ ] 本地双击 `index.html` 能看到正文和壁纸；或 `python tools/preview.py` 在 `/satsuki-no-project/` 路径下可打开栏目与卡片。
 - [ ] 新卡片的 `<栏目slug>/index.html` 列表与 `<栏目slug>/<卡片slug>/index.html` 详情页存在；顶部导航高亮对应栏目。
 - [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，公开规则页仍只包含完整手册（5 张规则表 / 40 条 FAQ），不含开发或交付说明；本机与窄屏对战流程、丢失进度提示和设置保存正常。
+- [ ] 若改动《线性方程组求解器》：`node tests/linear-solver.test.cjs` 全部通过；页面“运行测试用例”显示 20 / 20，通过/失败归因与 `docs/LINEAR_SOLVER_ANALYSIS.md` 一致；逐步回放和 8×8 矩阵的窄屏横向滚动可用。
 - [ ] 窄屏（≤760px）卡片自动堆叠、无横向滚动条。
 - [ ] `git status` 已包含数据、生成页与必要的预览图；没有把 `.tools/`、`_site/`、token 加入提交。
 - [ ] `git push origin main` 成功；`gh run watch` 显示部署成功；线上每个栏目 URL 与新增卡片 URL 返回正常。

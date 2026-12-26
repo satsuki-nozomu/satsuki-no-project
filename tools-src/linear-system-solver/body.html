@@ -1,0 +1,157 @@
+<main id="main-content" class="site-main page-stage ls-page">
+  <div class="container">
+    {{BREADCRUMBS}}
+    <div class="detail-layout ls-layout">
+      <article class="detail-article panel palette-{{CARD_PALETTE}} ls-article">
+        {{TOOL_HEADER}}
+
+        <div class="doc-divider" role="presentation"></div>
+
+        <section class="detail-section ls-section" id="about">
+          <h2>把消元过程摊开来看</h2>
+          {{ABOUT_BODY}}
+          <p class="ls-local-note"><strong>本地运算：</strong>矩阵、解与测试全部在浏览器里由原生 JavaScript 计算，不会上传输入，也不需要联网或安装软件。</p>
+        </section>
+
+        <section class="ls-section" id="solver" aria-labelledby="ls-solver-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">SOLVER / 本地计算</p>
+              <h2 id="ls-solver-title">输入方程组 <span class="ls-eq">Ax = b</span></h2>
+            </div>
+            <span class="ls-section-note">全部运算在本页完成</span>
+          </div>
+
+          <form id="ls-form" class="ls-form" novalidate>
+            <div class="ls-control-grid ls-control-grid--top">
+              <label class="ls-field" for="ls-n">
+                <span class="ls-field-label">未知数个数 n <small>1–8</small></span>
+                <select id="ls-n" name="ls-n"></select>
+              </label>
+              <label class="ls-field ls-field--wide" for="ls-example">
+                <span class="ls-field-label">示例 / 测试用例 <small>来自 C++ 测试文件</small></span>
+                <select id="ls-example" name="ls-example"></select>
+              </label>
+            </div>
+            <p class="ls-example-note" id="ls-example-note"></p>
+
+            <div class="ls-matrix-editor" id="ls-matrix-editor" role="group" aria-label="系数矩阵 A 与常数向量 b 的输入表格"></div>
+            <p class="ls-table-hint">矩阵可以横向滑动。每个格子都可用整数、小数或科学计数法，例如 <code>-1.5</code>、<code>2e-3</code>。行号对应方程编号，最后一列是右端项 b。</p>
+
+            <div class="ls-algorithm-panel">
+              <div class="ls-control-grid ls-control-grid--algo">
+                <label class="ls-field" for="ls-algorithm">
+                  <span class="ls-field-label">求解算法 <small>共 8 种</small></span>
+                  <select id="ls-algorithm" name="ls-algorithm"></select>
+                </label>
+                <label class="ls-field" for="ls-precision">
+                  <span class="ls-field-label">小数精度 <small>显示位数</small></span>
+                  <select id="ls-precision" name="ls-precision"></select>
+                </label>
+                <label class="ls-field" for="ls-pivot-factor">
+                  <span class="ls-field-label">主元容差倍率 <small>k</small></span>
+                  <input id="ls-pivot-factor" name="ls-pivot-factor" type="number" inputmode="decimal" step="any" min="0.000001" value="100">
+                </label>
+              </div>
+              <p class="ls-algorithm-description" id="ls-algorithm-description"></p>
+              <p class="ls-pivot-hint" id="ls-pivot-hint">主元容差 = k × ε × n × max|aᵢⱼ|，其中 ε = 2.220446049250313 × 10⁻¹⁶。直接法用它保护主元，迭代法用它检查对角元。</p>
+              <div class="ls-param-grid">
+                <label class="ls-field ls-iter-field" for="ls-tolerance" hidden>
+                  <span class="ls-field-label">收敛容差 tol <small>相对残差阈值</small></span>
+                  <input id="ls-tolerance" name="ls-tolerance" type="text" inputmode="decimal" value="1e-10" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="ls-field ls-iter-field" for="ls-max-iterations" hidden>
+                  <span class="ls-field-label">最大迭代次数 maxIter</span>
+                  <input id="ls-max-iterations" name="ls-max-iterations" type="number" inputmode="numeric" step="1" min="1" max="10000" value="2000">
+                </label>
+                <label class="ls-field ls-iter-field ls-field--vector" for="ls-initial-vector" hidden>
+                  <span class="ls-field-label">初值向量 x₀ <small>以逗号或空格分隔</small></span>
+                  <input id="ls-initial-vector" name="ls-initial-vector" type="text" value="0, 0, 0" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="ls-field ls-omega-field" for="ls-omega" hidden>
+                  <span class="ls-field-label">松弛因子 ω <small>需要 0 &lt; ω &lt; 2</small></span>
+                  <input id="ls-omega" name="ls-omega" type="number" inputmode="decimal" step="0.01" value="1.10">
+                </label>
+              </div>
+              <p class="ls-param-note" id="ls-param-note"></p>
+            </div>
+
+            <p class="ls-input-error" id="ls-input-error" role="alert" hidden></p>
+            <div class="ls-solve-row">
+              <button type="submit" class="btn btn--primary ls-solve-btn" id="ls-solve">求解并生成步骤</button>
+              <p class="ls-solve-tip">求解后会生成逐步回放的演算步骤；可以修改输入或切换算法再次求解。</p>
+            </div>
+          </form>
+        </section>
+
+        <section class="ls-section" id="process" aria-labelledby="ls-process-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">STEP BY STEP / 演算过程</p>
+              <h2 id="ls-process-title">每一步都看得见</h2>
+            </div>
+            <span class="ls-section-note">上一步 · 下一步 · 播放 · 跳到任意步骤</span>
+          </div>
+
+          <div class="ls-stepper" id="ls-stepper">
+            <div class="ls-stepper__head">
+              <div class="ls-step-status">
+                <span class="ls-step-counter" id="ls-step-count">尚未求解</span>
+                <span class="ls-step-phase" id="ls-step-phase" hidden></span>
+              </div>
+              <div class="ls-step-controls" role="group" aria-label="步骤回放控制">
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-prev" disabled>← 上一步</button>
+                <button type="button" class="btn btn--primary ls-step-btn" id="ls-play" disabled>播放</button>
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-next" disabled>下一步 →</button>
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-reset" disabled>重置</button>
+              </div>
+            </div>
+            <div class="ls-range-row">
+              <label for="ls-step-range">跳到某一步</label>
+              <input type="range" id="ls-step-range" min="1" max="1" value="1" step="1" disabled>
+              <span class="ls-range-total" id="ls-step-total"></span>
+            </div>
+            <div class="ls-step-view" id="ls-step-view" aria-live="polite">
+              <p class="ls-empty">输入矩阵并点击“求解并生成步骤”后，这里会逐步展示主元选择、行变换、回代或迭代。</p>
+            </div>
+          </div>
+
+          <h3 class="ls-subtitle">最终结果与验证</h3>
+          <div class="ls-result" id="ls-result">
+            <p class="ls-empty">尚未求解。</p>
+          </div>
+        </section>
+
+        <section class="ls-section" id="tests" aria-labelledby="ls-tests-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">REGRESSION / 回归测试</p>
+              <h2 id="ls-tests-title">重跑 C++ 测试数据</h2>
+            </div>
+            <span class="ls-section-note">10 组用例 · 20 次算法运行</span>
+          </div>
+          <p class="ls-copy">下面的用例从附件的 <code>test_cases.cpp</code> / <code>test_runner.cpp</code> 提取：保留原始 A、b、已知精确解、初值、容差、最大迭代次数、ω 与失败关键词。点击按钮后，页面会现场调用 JavaScript 求解器逐项核验，不会预先写死“通过”。</p>
+          <div class="ls-test-actions">
+            <button type="button" class="btn btn--primary" id="ls-run-tests">运行测试用例</button>
+            <p class="ls-test-summary" id="ls-test-summary" role="status">尚未运行。点击“运行测试用例”逐算法核验 20 次求解。</p>
+          </div>
+          <div class="ls-test-results" id="ls-test-results">
+            <p class="ls-empty">还没有测试结果。</p>
+          </div>
+        </section>
+
+        <section class="detail-section ls-section" id="notes">
+          <h2>{{NOTES_TITLE}}</h2>
+          {{NOTES_LIST}}
+        </section>
+
+        <div class="ls-return">{{RETURN_LINK}}</div>
+      </article>
+
+      <aside class="detail-aside" aria-label="工具信息与页面目录">
+        {{FACTS_CARD}}
+        {{TOC_CARD}}
+      </aside>
+    </div>
+  </div>
+</main>

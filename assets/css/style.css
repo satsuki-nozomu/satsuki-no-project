@@ -3080,6 +3080,27 @@ code {
     min-width: 34px;
     height: 36px;
   }
+
+  /* 四个顶栏栏目在 380px 以下收紧为纯文字，避免最后一个栏目被横向裁掉。 */
+  .primary-nav .nav-inner {
+    gap: 1px;
+  }
+
+  .primary-nav .nav-link {
+    gap: 0;
+    padding-right: 6px;
+    padding-left: 6px;
+    font-size: 0.82rem;
+  }
+
+  .primary-nav .nav-link .icon {
+    display: none;
+  }
+
+  .primary-nav .nav-link.is-active::after {
+    right: 6px;
+    left: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

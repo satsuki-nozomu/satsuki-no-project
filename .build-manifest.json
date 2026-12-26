@@ -9,6 +9,8 @@
     "hap-projects/ebookreader/index.html",
     "hap-projects/index.html",
     "index.html",
-    "project-intro/index.html"
+    "project-intro/index.html",
+    "tools/index.html",
+    "tools/linear-system-solver/index.html"
   ]
 }

@@ -37,6 +37,17 @@ window.SATSUKI_SITE = {
       "dataGlobal": "SATSUKI_GAMES"
     },
     {
+      "slug": "tools",
+      "label": "小工具",
+      "type": "cards",
+      "icon": "compass",
+      "code": "TOOL",
+      "palette": "pine",
+      "description": "在浏览器里直接运行的计算小工具。",
+      "dataFile": "data/tools.js",
+      "dataGlobal": "SATSUKI_TOOLS"
+    },
+    {
       "slug": "hap-projects",
       "label": "hap项目",
       "type": "cards",

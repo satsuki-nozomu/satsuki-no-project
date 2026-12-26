@@ -23,6 +23,7 @@ import md_lite
 
 ROOT = Path(__file__).resolve().parent.parent
 PUNCH_SRC = ROOT / "games-src" / "punch"
+TOOLS_SRC = ROOT / "tools-src" / "linear-system-solver"
 MANIFEST_NAME = ".build-manifest.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 YEAR_RE = re.compile(r"^\d{4}$")
@@ -236,6 +237,10 @@ def validate_category(nav: Dict[str, Any], data: Dict[str, Any]) -> Dict[str, An
         if "gameId" in card:
             need(is_text(card["gameId"]), f"{loc}: gameId 必须是非空字符串")
             need(card["gameId"] in ("punch",), f"{loc}: 目前 gameId 只支持 punch")
+        if "toolId" in card:
+            need(is_text(card["toolId"]), f"{loc}: toolId 必须是非空字符串")
+            need(card["toolId"] in ("linear-system-solver",), f"{loc}: 目前 toolId 只支持 linear-system-solver")
+        need(not (card.get("gameId") and card.get("toolId")), f"{loc}: gameId 与 toolId 不能同时填写")
     return data
 
 
@@ -726,6 +731,110 @@ def render_punch_play_page(
     )
 
 
+def render_linear_solver_page(
+    site: Dict[str, Any],
+    category: Dict[str, Any],
+    card: Dict[str, Any],
+    card_index: int,
+    route: str,
+    url_for: Callable[[str], str],
+) -> str:
+    nav = category["nav"]
+    category_route = nav["slug"]
+    slug = card["slug"]
+    template = (TOOLS_SRC / "body.html").read_text(encoding="utf-8-sig")
+
+    badge = status_badge(card["status"])
+    header = f"""
+<header class="detail-head ls-tool-head">
+  <div class="detail-meta">
+    {badge}
+    <span class="meta-separator" aria-hidden="true"></span>
+    <span class="meta-item">{icon('calendar')} {esc(card["year"])}</span>
+    <span class="meta-separator" aria-hidden="true"></span>
+    <span class="meta-item">{esc(nav["code"])} / {card_index + 1:02d}</span>
+  </div>
+  <h1>{esc(card["title"])}</h1>
+  <p class="detail-summary">{esc(card["summary"])}</p>
+  {tag_list(card["tags"])}
+</header>
+"""
+    about = "".join(f"<p>{esc(paragraph)}</p>" for paragraph in card["body"])
+    notes = "".join(f"<li>{esc(note)}</li>" for note in card["notes"])
+    facts = f"""
+<section class="info-card panel" aria-labelledby="ls-facts-title">
+  <p class="side-eyebrow">TOOL SHEET</p>
+  <h2 class="aside-title" id="ls-facts-title">工具档案</h2>
+  <dl class="fact-list">
+    <div class="fact-row"><dt>状态</dt><dd>{badge}</dd></div>
+    <div class="fact-row"><dt>年份</dt><dd>{esc(card["year"])}</dd></div>
+    <div class="fact-row"><dt>所属栏目</dt><dd><a href="{esc(url_for(category_route))}">{esc(nav["label"])}</a></dd></div>
+    <div class="fact-row"><dt>工具标识</dt><dd><code>{esc(slug)}</code></dd></div>
+    <div class="fact-row"><dt>站内位置</dt><dd><code>{esc(category_route)}/{esc(slug)}/</code></dd></div>
+  </dl>
+</section>
+"""
+    toc_items = [
+        ("about", "关于工具"),
+        ("solver", "输入与算法"),
+        ("process", "求解过程"),
+        ("tests", "回归测试"),
+        ("notes", card["notesTitle"]),
+    ]
+    toc_links = []
+    for index, (anchor, label) in enumerate(toc_items):
+        active = ' is-active' if index == 0 else ""
+        toc_links.append(
+            f'<li><a class="toc-link{active}" data-spy-link href="#{anchor}">{esc(label)}</a></li>'
+        )
+    toc = f"""
+<section class="toc-card panel" aria-labelledby="ls-toc-title">
+  <p class="toc-eyebrow">ON THIS PAGE</p>
+  <h2 class="toc-title" id="ls-toc-title">本页目录</h2>
+  <nav aria-label="本页目录"><ul class="toc-nav">{''.join(toc_links)}</ul></nav>
+</section>
+"""
+    back_link = (
+        f'<a class="btn btn--secondary" href="{esc(url_for(category_route))}">'
+        f'{icon("arrow-right")} 返回{esc(nav["label"])}</a>'
+    )
+    body = (
+        template.replace("{{BREADCRUMBS}}", breadcrumbs([("首页", ""), (nav["label"], category_route), (card["title"], None)], url_for))
+        .replace("{{CARD_PALETTE}}", esc(card["palette"]))
+        .replace("{{TOOL_HEADER}}", header)
+        .replace("{{ABOUT_BODY}}", about)
+        .replace("{{NOTES_TITLE}}", esc(card["notesTitle"]))
+        .replace("{{NOTES_LIST}}", f'<ul class="note-list">{notes}</ul>')
+        .replace("{{RETURN_LINK}}", back_link)
+        .replace("{{FACTS_CARD}}", facts)
+        .replace("{{TOC_CARD}}", toc)
+    )
+
+    def asset(path: str) -> str:
+        return asset_prefix(route) + path
+
+    extra_head = "\n".join(
+        [
+            f'<link rel="stylesheet" href="{esc(asset("assets/tools/linear-system-solver/linear-solver.css"))}">',
+            f'<script src="{esc(asset("assets/tools/linear-system-solver/linear-solver.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/tools/linear-system-solver/cases.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/tools/linear-system-solver/verifier.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/tools/linear-system-solver/ui.js"))}" defer></script>',
+        ]
+    )
+    return layout(
+        site=site,
+        title=card["title"],
+        description=card["summary"],
+        body=body,
+        active_slug=nav["slug"],
+        asset_url=asset,
+        url_for=url_for,
+        body_class="page-tool page-linear-solver",
+        extra_head=extra_head,
+    )
+
+
 def render_card(
     card: Dict[str, Any],
     index: int,
@@ -746,8 +855,9 @@ def render_card(
             f'<a class="project-card__external" href="{esc(card["externalUrl"])}" target="_blank" '
             f'rel="noopener noreferrer" aria-label="打开《{title}》外部项目（新标签页）">外链 {icon("arrow-up-right")}</a>'
         )
+    detail_label = "打开工具" if card.get("toolId") == "linear-system-solver" else "查看详情"
     actions.append(
-        f'<a class="card-detail-link" href="{esc(href)}" aria-label="查看《{title}》详情"><span>查看详情</span>{icon("arrow-right")}</a>'
+        f'<a class="card-detail-link" href="{esc(href)}" aria-label="打开《{title}》"><span>{detail_label}</span>{icon("arrow-right")}</a>'
     )
     return f"""
 <article class="project-card palette-{esc(card['palette'])}" data-status="{STATUS_CLASS[card['status']]}">
@@ -1062,9 +1172,14 @@ def build_html_outputs() -> Tuple[Dict[str, Any], Dict[str, str]]:
         for index, card in enumerate(category["data"]["cards"]):
             detail_route = f"{category_route}/{card['slug']}"
             detail_url_for = lambda target, current=detail_route: relative_url(current, target)
-            outputs[f"{detail_route}/index.html"] = render_detail_page(
-                site, category, card, index, detail_route, detail_url_for
-            )
+            if card.get("toolId") == "linear-system-solver":
+                outputs[f"{detail_route}/index.html"] = render_linear_solver_page(
+                    site, category, card, index, detail_route, detail_url_for
+                )
+            else:
+                outputs[f"{detail_route}/index.html"] = render_detail_page(
+                    site, category, card, index, detail_route, detail_url_for
+                )
             if card.get("gameId") == "punch":
                 play_route = f"{detail_route}/play"
                 play_url_for = lambda target, current=play_route: relative_url(current, target)

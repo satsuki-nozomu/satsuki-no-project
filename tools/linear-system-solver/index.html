@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- 此文件由 tools/build.py 从 data/*.js 生成；请修改数据文件，不要直接编辑本页。 -->
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组回归用例。">
+  <title>线性方程组求解器｜皐月ノPROJECT</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('satsuki-theme');
+        if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+      } catch (error) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <script src="../../assets/js/site.js" defer></script>
+<link rel="stylesheet" href="../../assets/tools/linear-system-solver/linear-solver.css">
+<script src="../../assets/tools/linear-system-solver/linear-solver.js" defer></script>
+<script src="../../assets/tools/linear-system-solver/cases.js" defer></script>
+<script src="../../assets/tools/linear-system-solver/verifier.js" defer></script>
+<script src="../../assets/tools/linear-system-solver/ui.js" defer></script>
+</head>
+<body class="page-tool page-linear-solver">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="masthead" id="top">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../" aria-label="皐月ノPROJECT 首页">
+        <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><rect width="40" height="40" rx="12" fill="currentColor"/><circle cx="28.3" cy="12" r="3.4" fill="#f6c66b"/><path d="M6.5 29.5 17.5 10l6.5 10.6 3-4.6 7 13.5H6.5Z" fill="#fff" fill-opacity=".96"/><path d="M12 31.5c5.4-2.2 11-2.2 16 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".72"/></svg></span>
+        <span class="brand__text">
+          <span class="brand__name">皐月ノPROJECT</span>
+          <span class="brand__sub" aria-hidden="true">PROJECT ATLAS / 2026</span>
+        </span>
+      </a>
+      <div class="header-actions" role="group" aria-label="站点工具">
+        <button class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-haspopup="true" title="打开站内菜单">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="button-label">菜单</span>
+        </button>
+        <button class="icon-button theme-toggle" type="button" aria-label="切换为深色模式" title="切换为深色模式">
+          <svg class="icon theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.4 14.2A8.8 8.8 0 0 1 9.8 3.6 8.8 8.8 0 1 0 20.4 14.2Z"/></svg>
+          <svg class="icon theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="icon-button github-link" href="https://github.com/satsuki-nozomu/satsuki-no-project" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 仓库（新标签页）" title="GitHub 仓库">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2.7a9.3 9.3 0 0 0-2.9 18.1c.5.1.6-.2.6-.5v-1.8c-2.6.6-3.1-1.1-3.1-1.1-.4-1.1-1-1.3-1-1.3-.9-.6.1-.6.1-.6.9.1 1.4 1 1.4 1 .8 1.4 2.2 1 2.7.8.1-.6.3-1 .6-1.3-2.1-.2-4.3-1-4.3-4.7 0-1 .4-1.9 1-2.5-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.6 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.7.3.3.6.9.6 1.8v2.7c0 .3.2.6.6.5A9.3 9.3 0 0 0 12 2.7Z" fill="currentColor" stroke="none"/></svg><span class="button-label github-link__label">GitHub</span>
+        </a>
+      </div>
+      <div class="menu-panel" id="site-menu" hidden>
+        <div class="menu-panel__head">
+          <p class="menu-panel__eyebrow">SITE INDEX</p>
+          <p class="menu-panel__title">站内索引</p>
+        </div>
+        <nav aria-label="站内菜单"><ul class="menu-list"><li><a class="menu-link" href="../../project-intro/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5c2.8-.8 5.4-.3 8 1.7v12c-2.6-2-5.2-2.5-8-1.7z"/><path d="M20 5.5c-2.8-.8-5.4-.3-8 1.7v12c2.6-2 5.2-2.5 8-1.7z"/></svg></span><span class="menu-link__copy"><strong>项目介绍</strong><small>认识这座小站，以及它正在收集的每一件小事。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link" href="../../games/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.2 8.5h7.6a5 5 0 0 1 4.8 3.7l1 4.1a3 3 0 0 1-5.3 2.7l-1.4-2H9.1l-1.4 2a3 3 0 0 1-5.3-2.7l1-4.1a5 5 0 0 1 4.8-3.7Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="14" r=".9" fill="currentColor" stroke="none"/></svg></span><span class="menu-link__copy"><strong>小游戏</strong><small>用几分钟的巧思，换一段轻松的游戏时间。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link is-active" href="../" aria-current="page"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"/></svg></span><span class="menu-link__copy"><strong>小工具</strong><small>在浏览器里直接运行的计算小工具。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><li><a class="menu-link" href="../../hap-projects/"><span class="menu-link__icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="m4.3 7.3 7.7 4.3 7.7-4.3M12 11.6v9.2"/></svg></span><span class="menu-link__copy"><strong>hap项目</strong><small>在 DSH 辅助下打包的 HarmonyOS 应用安装包（HAP）。</small></span><svg class="icon menu-link__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li></ul></nav>
+        <p class="menu-panel__foot">沿着栏目慢慢走，每一张卡片都能单独打开。</p>
+      </div>
+    </div>
+  </header>
+  <nav class="primary-nav" aria-label="顶栏栏目">
+    <div class="container nav-inner">
+      <a class="nav-link" href="../../project-intro/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5.5c2.8-.8 5.4-.3 8 1.7v12c-2.6-2-5.2-2.5-8-1.7z"/><path d="M20 5.5c-2.8-.8-5.4-.3-8 1.7v12c2.6-2 5.2-2.5 8-1.7z"/></svg><span>项目介绍</span></a><a class="nav-link" href="../../games/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.2 8.5h7.6a5 5 0 0 1 4.8 3.7l1 4.1a3 3 0 0 1-5.3 2.7l-1.4-2H9.1l-1.4 2a3 3 0 0 1-5.3-2.7l1-4.1a5 5 0 0 1 4.8-3.7Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="12.2" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="14" r=".9" fill="currentColor" stroke="none"/></svg><span>小游戏</span></a><a class="nav-link is-active" href="../" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"/></svg><span>小工具</span></a><a class="nav-link" href="../../hap-projects/"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.8 8 4.4v9.6l-8 4.4-8-4.4V7.2z"/><path d="m4.3 7.3 7.7 4.3 7.7-4.3M12 11.6v9.2"/></svg><span>hap项目</span></a>
+      <span class="nav-caption" aria-hidden="true">慢慢看，常回来。</span>
+    </div>
+  </nav>
+</div>
+  <main id="main-content" class="site-main page-stage ls-page">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="面包屑"><a href="../../">首页</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><a href="../">小工具</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span class="breadcrumbs__current" aria-current="page">线性方程组求解器</span></nav>
+    <div class="detail-layout ls-layout">
+      <article class="detail-article panel palette-sky ls-article">
+        
+<header class="detail-head ls-tool-head">
+  <div class="detail-meta">
+    <span class="status-badge status-badge--completed"><span class="status-badge__dot" aria-hidden="true"></span>已完成</span>
+    <span class="meta-separator" aria-hidden="true"></span>
+    <span class="meta-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg> 2026</span>
+    <span class="meta-separator" aria-hidden="true"></span>
+    <span class="meta-item">TOOL / 01</span>
+  </div>
+  <h1>线性方程组求解器</h1>
+  <p class="detail-summary">求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组回归用例。</p>
+  <ul class="tag-list" aria-label="标签"><li>线性代数</li><li>数值计算</li><li>步骤演示</li></ul>
+</header>
+
+
+        <div class="doc-divider" role="presentation"></div>
+
+        <section class="detail-section ls-section" id="about">
+          <h2>把消元过程摊开来看</h2>
+          <p>输入系数矩阵 A 与右端向量 b，选择一种算法，就能看到从初始增广矩阵到最终解的每一步：主元选择、行交换、消元乘子、回代，或每一次迭代的 x 向量与残差。</p><p>所有计算都在浏览器里用原生 JavaScript 完成，不需要后端或外部服务，也不会上传输入。</p>
+          <p class="ls-local-note"><strong>本地运算：</strong>矩阵、解与测试全部在浏览器里由原生 JavaScript 计算，不会上传输入，也不需要联网或安装软件。</p>
+        </section>
+
+        <section class="ls-section" id="solver" aria-labelledby="ls-solver-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">SOLVER / 本地计算</p>
+              <h2 id="ls-solver-title">输入方程组 <span class="ls-eq">Ax = b</span></h2>
+            </div>
+            <span class="ls-section-note">全部运算在本页完成</span>
+          </div>
+
+          <form id="ls-form" class="ls-form" novalidate>
+            <div class="ls-control-grid ls-control-grid--top">
+              <label class="ls-field" for="ls-n">
+                <span class="ls-field-label">未知数个数 n <small>1–8</small></span>
+                <select id="ls-n" name="ls-n"></select>
+              </label>
+              <label class="ls-field ls-field--wide" for="ls-example">
+                <span class="ls-field-label">示例 / 测试用例 <small>来自 C++ 测试文件</small></span>
+                <select id="ls-example" name="ls-example"></select>
+              </label>
+            </div>
+            <p class="ls-example-note" id="ls-example-note"></p>
+
+            <div class="ls-matrix-editor" id="ls-matrix-editor" role="group" aria-label="系数矩阵 A 与常数向量 b 的输入表格"></div>
+            <p class="ls-table-hint">矩阵可以横向滑动。每个格子都可用整数、小数或科学计数法，例如 <code>-1.5</code>、<code>2e-3</code>。行号对应方程编号，最后一列是右端项 b。</p>
+
+            <div class="ls-algorithm-panel">
+              <div class="ls-control-grid ls-control-grid--algo">
+                <label class="ls-field" for="ls-algorithm">
+                  <span class="ls-field-label">求解算法 <small>共 8 种</small></span>
+                  <select id="ls-algorithm" name="ls-algorithm"></select>
+                </label>
+                <label class="ls-field" for="ls-precision">
+                  <span class="ls-field-label">小数精度 <small>显示位数</small></span>
+                  <select id="ls-precision" name="ls-precision"></select>
+                </label>
+                <label class="ls-field" for="ls-pivot-factor">
+                  <span class="ls-field-label">主元容差倍率 <small>k</small></span>
+                  <input id="ls-pivot-factor" name="ls-pivot-factor" type="number" inputmode="decimal" step="any" min="0.000001" value="100">
+                </label>
+              </div>
+              <p class="ls-algorithm-description" id="ls-algorithm-description"></p>
+              <p class="ls-pivot-hint" id="ls-pivot-hint">主元容差 = k × ε × n × max|aᵢⱼ|，其中 ε = 2.220446049250313 × 10⁻¹⁶。直接法用它保护主元，迭代法用它检查对角元。</p>
+              <div class="ls-param-grid">
+                <label class="ls-field ls-iter-field" for="ls-tolerance" hidden>
+                  <span class="ls-field-label">收敛容差 tol <small>相对残差阈值</small></span>
+                  <input id="ls-tolerance" name="ls-tolerance" type="text" inputmode="decimal" value="1e-10" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="ls-field ls-iter-field" for="ls-max-iterations" hidden>
+                  <span class="ls-field-label">最大迭代次数 maxIter</span>
+                  <input id="ls-max-iterations" name="ls-max-iterations" type="number" inputmode="numeric" step="1" min="1" max="10000" value="2000">
+                </label>
+                <label class="ls-field ls-iter-field ls-field--vector" for="ls-initial-vector" hidden>
+                  <span class="ls-field-label">初值向量 x₀ <small>以逗号或空格分隔</small></span>
+                  <input id="ls-initial-vector" name="ls-initial-vector" type="text" value="0, 0, 0" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="ls-field ls-omega-field" for="ls-omega" hidden>
+                  <span class="ls-field-label">松弛因子 ω <small>需要 0 &lt; ω &lt; 2</small></span>
+                  <input id="ls-omega" name="ls-omega" type="number" inputmode="decimal" step="0.01" value="1.10">
+                </label>
+              </div>
+              <p class="ls-param-note" id="ls-param-note"></p>
+            </div>
+
+            <p class="ls-input-error" id="ls-input-error" role="alert" hidden></p>
+            <div class="ls-solve-row">
+              <button type="submit" class="btn btn--primary ls-solve-btn" id="ls-solve">求解并生成步骤</button>
+              <p class="ls-solve-tip">求解后会生成逐步回放的演算步骤；可以修改输入或切换算法再次求解。</p>
+            </div>
+          </form>
+        </section>
+
+        <section class="ls-section" id="process" aria-labelledby="ls-process-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">STEP BY STEP / 演算过程</p>
+              <h2 id="ls-process-title">每一步都看得见</h2>
+            </div>
+            <span class="ls-section-note">上一步 · 下一步 · 播放 · 跳到任意步骤</span>
+          </div>
+
+          <div class="ls-stepper" id="ls-stepper">
+            <div class="ls-stepper__head">
+              <div class="ls-step-status">
+                <span class="ls-step-counter" id="ls-step-count">尚未求解</span>
+                <span class="ls-step-phase" id="ls-step-phase" hidden></span>
+              </div>
+              <div class="ls-step-controls" role="group" aria-label="步骤回放控制">
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-prev" disabled>← 上一步</button>
+                <button type="button" class="btn btn--primary ls-step-btn" id="ls-play" disabled>播放</button>
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-next" disabled>下一步 →</button>
+                <button type="button" class="btn btn--secondary ls-step-btn" id="ls-reset" disabled>重置</button>
+              </div>
+            </div>
+            <div class="ls-range-row">
+              <label for="ls-step-range">跳到某一步</label>
+              <input type="range" id="ls-step-range" min="1" max="1" value="1" step="1" disabled>
+              <span class="ls-range-total" id="ls-step-total"></span>
+            </div>
+            <div class="ls-step-view" id="ls-step-view" aria-live="polite">
+              <p class="ls-empty">输入矩阵并点击“求解并生成步骤”后，这里会逐步展示主元选择、行变换、回代或迭代。</p>
+            </div>
+          </div>
+
+          <h3 class="ls-subtitle">最终结果与验证</h3>
+          <div class="ls-result" id="ls-result">
+            <p class="ls-empty">尚未求解。</p>
+          </div>
+        </section>
+
+        <section class="ls-section" id="tests" aria-labelledby="ls-tests-title">
+          <div class="ls-section-head">
+            <div>
+              <p class="section-kicker">REGRESSION / 回归测试</p>
+              <h2 id="ls-tests-title">重跑 C++ 测试数据</h2>
+            </div>
+            <span class="ls-section-note">10 组用例 · 20 次算法运行</span>
+          </div>
+          <p class="ls-copy">下面的用例从附件的 <code>test_cases.cpp</code> / <code>test_runner.cpp</code> 提取：保留原始 A、b、已知精确解、初值、容差、最大迭代次数、ω 与失败关键词。点击按钮后，页面会现场调用 JavaScript 求解器逐项核验，不会预先写死“通过”。</p>
+          <div class="ls-test-actions">
+            <button type="button" class="btn btn--primary" id="ls-run-tests">运行测试用例</button>
+            <p class="ls-test-summary" id="ls-test-summary" role="status">尚未运行。点击“运行测试用例”逐算法核验 20 次求解。</p>
+          </div>
+          <div class="ls-test-results" id="ls-test-results">
+            <p class="ls-empty">还没有测试结果。</p>
+          </div>
+        </section>
+
+        <section class="detail-section ls-section" id="notes">
+          <h2>使用提示</h2>
+          <ul class="note-list"><li>先调整未知数个数 n（1–8），再填写 A 和 b；切换 n 时会保留已经填好的数字，新增加的格子默认为 0。</li><li>示例下拉内置了从 C++ 测试文件提取的 10 组用例。回归测试会逐算法核验 20 次求解，失败用例也包含在内。</li><li>收敛容差、最大迭代次数、初值 x₀ 只对迭代法生效；SOR / SSOR 另外使用松弛因子 ω。直接法忽略这些迭代参数。</li><li>“播放”会按约 0.9 秒的间隔自动前进；手动点上一步、下一步或拖动滑杆时会暂停播放。</li></ul>
+        </section>
+
+        <div class="ls-return"><a class="btn btn--secondary" href="../"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg> 返回小工具</a></div>
+      </article>
+
+      <aside class="detail-aside" aria-label="工具信息与页面目录">
+        
+<section class="info-card panel" aria-labelledby="ls-facts-title">
+  <p class="side-eyebrow">TOOL SHEET</p>
+  <h2 class="aside-title" id="ls-facts-title">工具档案</h2>
+  <dl class="fact-list">
+    <div class="fact-row"><dt>状态</dt><dd><span class="status-badge status-badge--completed"><span class="status-badge__dot" aria-hidden="true"></span>已完成</span></dd></div>
+    <div class="fact-row"><dt>年份</dt><dd>2026</dd></div>
+    <div class="fact-row"><dt>所属栏目</dt><dd><a href="../">小工具</a></dd></div>
+    <div class="fact-row"><dt>工具标识</dt><dd><code>linear-system-solver</code></dd></div>
+    <div class="fact-row"><dt>站内位置</dt><dd><code>tools/linear-system-solver/</code></dd></div>
+  </dl>
+</section>
+
+        
+<section class="toc-card panel" aria-labelledby="ls-toc-title">
+  <p class="toc-eyebrow">ON THIS PAGE</p>
+  <h2 class="toc-title" id="ls-toc-title">本页目录</h2>
+  <nav aria-label="本页目录"><ul class="toc-nav"><li><a class="toc-link is-active" data-spy-link href="#about">关于工具</a></li><li><a class="toc-link" data-spy-link href="#solver">输入与算法</a></li><li><a class="toc-link" data-spy-link href="#process">求解过程</a></li><li><a class="toc-link" data-spy-link href="#tests">回归测试</a></li><li><a class="toc-link" data-spy-link href="#notes">使用提示</a></li></ul></nav>
+</section>
+
+      </aside>
+    </div>
+  </div>
+</main>
+  <footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand-block">
+      <a class="footer-brand" href="../../">
+        <span class="footer-brand__mark" aria-hidden="true"><span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><rect width="40" height="40" rx="12" fill="currentColor"/><circle cx="28.3" cy="12" r="3.4" fill="#f6c66b"/><path d="M6.5 29.5 17.5 10l6.5 10.6 3-4.6 7 13.5H6.5Z" fill="#fff" fill-opacity=".96"/><path d="M12 31.5c5.4-2.2 11-2.2 16 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".72"/></svg></span></span>
+        <span>皐月ノPROJECT</span>
+      </a>
+      <p>把微小的制作，收进一页晴空。</p>
+    </div>
+    <div class="footer-meta">
+      <a class="footer-top" href="#top">回到顶部 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+      <p>© 2026 皐月ノPROJECT <span aria-hidden="true">·</span> 慢慢搭，常更新。</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

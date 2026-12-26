@@ -1,4 +1,4 @@
-"""Content/build regression checks for 《打拳》. Standard library only."""
+"""Content/build regression checks for the static site. Standard library only."""
 
 from __future__ import annotations
 
@@ -121,6 +121,122 @@ class PunchContentTests(unittest.TestCase):
             self.assertNotIn(stale, hap)
         self.assertIn("文件夹", hap)
         self.assertIn("本地背景音乐", hap)
+
+
+class LinearSolverSiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.site, cls.outputs = build.build_html_outputs()
+        cls.tool = cls.outputs["tools/linear-system-solver/index.html"]
+
+    def test_tools_category_and_solver_pages_are_generated(self) -> None:
+        self.assertEqual(len([key for key in self.outputs if key.endswith(".html")]), 10)
+        self.assertIn("tools/index.html", self.outputs)
+        self.assertIn("tools/linear-system-solver/index.html", self.outputs)
+        listing = self.outputs["tools/index.html"]
+        self.assertIn("小工具", listing)
+        self.assertIn("线性方程组求解器", listing)
+        self.assertIn('href="linear-system-solver/"', listing)
+        self.assertIn("打开工具", listing)
+        self.assertIn("已完成", listing)
+        self.assertIn("2026", listing)
+        self.assertIn("线性方程组求解器｜皐月ノPROJECT", self.tool)
+
+    def test_tools_nav_is_present_on_home_and_all_category_pages(self) -> None:
+        for key in ("index.html", "project-intro/index.html", "games/index.html", "tools/index.html", "hap-projects/index.html"):
+            html = self.outputs[key]
+            if key == "index.html":
+                needle = 'href="tools/"'
+            elif key == "tools/index.html":
+                needle = 'href="./"'
+            else:
+                needle = 'href="../tools/"'
+            self.assertIn(needle, html, key)
+            self.assertIn("小工具", html, key)
+
+    def test_tool_page_has_the_full_local_solver_interface(self) -> None:
+        for element_id in (
+            "ls-form",
+            "ls-n",
+            "ls-example",
+            "ls-matrix-editor",
+            "ls-algorithm",
+            "ls-precision",
+            "ls-pivot-factor",
+            "ls-tolerance",
+            "ls-max-iterations",
+            "ls-initial-vector",
+            "ls-omega",
+            "ls-solve",
+            "ls-step-view",
+            "ls-prev",
+            "ls-next",
+            "ls-play",
+            "ls-reset",
+            "ls-step-range",
+            "ls-result",
+            "ls-run-tests",
+            "ls-test-results",
+        ):
+            self.assertIn(f'id="{element_id}"', self.tool, element_id)
+        for phrase in (
+            "未知数个数",
+            "示例 / 测试用例",
+            "小数精度",
+            "主元容差倍率",
+            "收敛容差",
+            "最大迭代次数",
+            "初值向量",
+            "松弛因子",
+            "上一步",
+            "下一步",
+            "播放",
+            "重置",
+            "跳到某一步",
+            "最终结果与验证",
+            "运行测试用例",
+            "10 组用例 · 20 次算法运行",
+        ):
+            self.assertIn(phrase, self.tool, phrase)
+        self.assertNotIn("{{", self.tool)
+
+    def test_tool_assets_are_local_and_exist(self) -> None:
+        for asset in (
+            "linear-solver.css",
+            "linear-solver.js",
+            "cases.js",
+            "verifier.js",
+            "ui.js",
+        ):
+            self.assertIn(f"../../assets/tools/linear-system-solver/{asset}", self.tool)
+            self.assertTrue((ROOT / "assets" / "tools" / "linear-system-solver" / asset).is_file(), asset)
+        self.assertTrue((ROOT / "tools-src" / "linear-system-solver" / "body.html").is_file())
+        scripts = re.findall(r'<script[^>]+src="([^"]+)"', self.tool)
+        self.assertTrue(scripts)
+        for src in scripts:
+            self.assertFalse(re.match(r"https?://", src), src)
+        self.assertLess(self.tool.count("https://satsuki-nozomu.github.io"), 1)
+        for name in (
+            "列主元高斯消元法",
+            "Doolittle LU 分解法",
+            "Cholesky 分解法",
+            "追赶法（Thomas）",
+            "Jacobi 迭代法",
+            "Gauss-Seidel 迭代法",
+            "SOR 迭代法",
+            "SSOR 迭代法",
+        ):
+            self.assertIn(name, (ROOT / "assets" / "tools" / "linear-system-solver" / "linear-solver.js").read_text(encoding="utf-8"), name)
+
+    def test_solver_data_and_docs_record_attachment_structure(self) -> None:
+        cases_js = (ROOT / "assets" / "tools" / "linear-system-solver" / "cases.js").read_text(encoding="utf-8")
+        self.assertIn("10 组测试数据", cases_js)
+        self.assertEqual(cases_js.count("id: '10b-gauss-seidel'"), 1)
+        self.assertIn("SOR（omega = 0.0）", cases_js)
+        self.assertIn("expected: '未收敛", cases_js)
+        docs = (ROOT / "docs" / "LINEAR_SOLVER_ANALYSIS.md").read_text(encoding="utf-8")
+        for phrase in ("1663", "885", "1141", "10 组用例、20 次算法运行", "13 次成功/收敛", "5 次预期失败", "2 次预期未收敛"):
+            self.assertIn(phrase, docs)
 
 
 if __name__ == "__main__":
