@@ -120,6 +120,7 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 - 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。公开规则页只呈现手册原文与目录，不再展示实现口径或待确认清单。
 - 设置：机器人数量、难度与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中；页面内会提示刷新、关闭或离开会丢失进度，并在刷新 / 关闭 / 站内跳转 / 重开 / 结束前弹出确认；不联网、无账号、排行或后端。
 - 机器人只有公开信息与独立随机数；人类每次出拳后才会合并机器人已提前生成的手势。机器人行动默认约 0.9 秒，加速约 0.26 秒，重开 / 结束时会取消待执行计时器。
+- 界面：顶部工具栏与行动台会显示“你的 / 当前行动者的目前武器”，玩家卡使用“目前武器”字段；高度层从低到高显示（H0 在上），每层列出同格玩家、层数与水平位置。默认移除了“放下 / 收起武器”动作；机器人评估加入 `WEAPON_HOLD_BONUS`，会明显更愿意拿起当前等级武器（有可直接击杀等更优动作时仍以击杀为先）。
 - 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页目前采用默认配置。仅供维护者查阅的口径记录在 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md) 与 `games-src/punch/rule-notes.json`，不会渲染到公开站点。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
 
 ```powershell

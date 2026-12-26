@@ -50,7 +50,7 @@
     allowMoveToCurrent: false,
     descendOtherRequiresPositiveHeight: true,
     superBlackProtectedPolicy: 'skip', // skip: 范围致死只淘汰不受保护者；block: 范围内有任何受保护者则不能发动
-    allowUnarmedSwitch: true, // “也可选择不拿武器”解读为可花一次行动收起当前武器
+    allowUnarmedSwitch: false, // 默认移除“放下武器”动作；仅在显式开启旧口径时才生成
     ascendRequiresEquippedHighTier: true, // 原文“已拿起飞机或更高级武器”：默认必须实际装备 8 级及以上武器
     resetWeaponAfterKill: true,
     clearAimOnTargetElimination: false,

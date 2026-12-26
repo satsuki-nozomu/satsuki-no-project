@@ -7,9 +7,9 @@
   },
   {
     "id": "unarmed-switch",
-    "question": "玩家拿武器后，能否改用拳？切换是否消耗行动？",
-    "decision": "除拳外拿起武器消耗一次行动；收起当前武器、改为空手也消耗一次行动，并清空旧武器进度。",
-    "switch": "allowUnarmedSwitch（默认 true）"
+    "question": "玩家拿武器后，能否再把武器放下、改用拳？",
+    "decision": "当前默认不提供“放下 / 收起武器”动作，也没有切换为空手的进度清零流程：拿起当前等级武器后，本轮按该武器行动；未拿武器时可用拳。下一轮默认重置为空手。仅显式设置 allowUnarmedSwitch=true 时才恢复旧动作，正常玩法与界面不再显示。",
+    "switch": "allowUnarmedSwitch（默认 false；正常玩法已移除该选项）"
   },
   {
     "id": "round-reset",

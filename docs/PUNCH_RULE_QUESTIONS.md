@@ -22,7 +22,7 @@ const controller = new PunchController({
   allowMoveToCurrent: false,
   descendOtherRequiresPositiveHeight: true,
   superBlackProtectedPolicy: 'skip',
-  allowUnarmedSwitch: true,
+  allowUnarmedSwitch: false,
   ascendRequiresEquippedHighTier: true,
   resetWeaponAfterKill: true,
   clearAimOnTargetElimination: false,
@@ -40,7 +40,7 @@ const controller = new PunchController({
 | # | 待确认问题 | 当前采用的保守口径 | 开关 / 另一口径 |
 | --- | --- | --- | --- |
 | 01 | 手册只说“任意位置”“高度可向上增加”，没有规定棋盘边界和最高层。 | 3×3 个水平位置、H0–H6 共 7 层。这个尺寸刚好让最多 7 名玩家拥有互不相同的初始位置。 | `config.board.cols / rows / maxHeight`；必须容纳全部初始玩家。 |
-| 02 | 拿武器后能否主动改用拳？切换消耗行动吗？ | 除拳外拿起武器消耗 1 次行动；收起武器、改为空手也消耗 1 次行动，并清空旧进度。 | `allowUnarmedSwitch`（默认 `true`）。 |
+| 02 | 拿武器后能否再把武器放下、改用拳？ | 默认不提供“放下 / 收起武器”动作：拿起当前等级武器后，本轮按该武器行动；未拿武器时用拳。下一轮默认重置为空手。 | `allowUnarmedSwitch`（默认 `false`，正常玩法已移除该选项）；显式设为 `true` 才恢复旧的收武器动作。 |
 | 03 | 一轮结束、普通出局者下一轮回归时，位置、状态、武器与武器进度重置吗？ | 只保留等级和累计数据；回到初始的不同位置，清空生理状态、瞄准、武器与进度，空手开局。 | `carryWeaponAcrossRounds`（默认 `false`）。开启后，存活且等级未变者保留当前武器及进度；位置和生理状态仍重置。 |
 | 04 | 一次致死后，小枪/加特林/电棍/坦克/飞机/太阳的装弹、上膛、充电、瞄准进度保留吗？ | 默认视为本次攻击消耗准备状态，重置该武器进度。超黑散档按手册永久保持；金指 debuff 必定消耗。 | `resetWeaponAfterKill`（默认 `true`）；设为 `false` 则保留进度。 |
 | 05 | 被瞄准者出局后，其他玩家对该目标的瞄准是否自动解除？ | 不自动解除（手册只说瞄准不因移动、降层、打晕解除）；瞄准保留但失效，可改瞄合法目标。 | `clearAimOnTargetElimination`（默认 `false`）；设为 `true` 则清除失效瞄准。 |
@@ -80,6 +80,7 @@ const controller = new PunchController({
 - 普通：贪心 + 对尚未行动胜者立即致死威胁的评估，并轻微偏好压制高威胁对手；会优先解除直接威胁、离开致命位置、解除瞄准。
 - 困难：在普通评估上，对每个候选动作推演下一名行动者的最优合法回应，再做 1 步前瞻。
 - 所有难度都只从 `PunchRules.generateLegalActions()` 的动作集合里选，同分随机。机器人不读取未公开手势或未来随机结果；“困难”的前瞻也是用公开合法动作推演。
+- 拿武器倾向：已到等级 2 以上且尚未拿武器时，“已装备当前等级武器”的状态会得到明显的额外评估分（`WEAPON_HOLD_BONUS`）。没有更优的即时动作时会优先拿起武器；人类仍可保持空手，但一旦拿起，默认不能再放下。
 - `goldWinRequiresAllKills=true` 且 `goldWinImmediateOnReach=false` 时，如果本轮已有淘汰，且只有一名本轮开始时即为金指的存活玩家拥有全部本轮淘汰数，其他机器人空过让路（`AI.goldFrontRunnerId`）。这是为了让默认 7 人严格金指规则能在可接受时间内结束的 AI 行为，不是规则；人类玩家仍可阻止该领先者。
 
 ## 验证命令

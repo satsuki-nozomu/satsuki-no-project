@@ -21,6 +21,7 @@
   var KILL_WEIGHT = 150;
   var DEAD_WEIGHT = 6000;
   var DANGER_WEIGHT = 850;
+  var WEAPON_HOLD_BONUS = 30;
   var DIFFICULTIES = ['easy', 'normal', 'hard'];
 
   function rngValue(rng) {
@@ -95,7 +96,7 @@
       case 11:
         return aimed ? 24 : 0;
       case 12:
-        // 金指是胜利武器：不要为了拳的近距离加成把它收起来。轮末默认会收起武器，
+        // 金指是胜利武器：不要为了拳的近距离加成而忽略它。轮末默认重置为空手，
         // 所以下一轮开始时“重新拿起金指”也必须有足够价值，否则满级多人局永远没人再碰金指。
         return 26 + (player.goldDebuff ? 30 : 0);
       default:
@@ -234,6 +235,9 @@
     score += (me.eliminationsRound || 0) * KILL_WEIGHT;
     score -= ownStatusPenalty(me);
     score += progressValue(state, me);
+    // 拿武器是长期收益：已经拿起当前等级武器本身就比空手（拳）更有价值，
+    // 否则机器人会一直用拳打到轮末，几乎不会考虑拿起新武器。
+    if (me.level >= 2 && me.equipped === me.level) score += WEAPON_HOLD_BONUS;
     score += targetProgressValue(state, me);
     score += positioningValue(state, me);
     if (state.status === 'round-end' && state.roundSummary && state.roundSummary.survivorId === me.id) {

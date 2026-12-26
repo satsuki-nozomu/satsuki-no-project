@@ -578,7 +578,7 @@ test('gold victory timing/purity switches; multiplayer upgrades and round reset'
   assert.equal(get(next, 'p1').eliminationsTotal, 1);
 });
 
-test('equip, unarmed switch and configurable keep-progress behaviour', () => {
+test('equip always resets old progress; the weapon-drop action is gone by default', () => {
   let s = makeDuel({ p0Level: 4 });
   setPlayer(s, 'p0', { equipped: null, weaponState: { loaded: true, chambered: true, aimTargetId: 'p1' }, x: 1, y: 1, height: 0 });
   setPlayer(s, 'p1', { x: 0, y: 0, height: 0 });
@@ -587,12 +587,11 @@ test('equip, unarmed switch and configurable keep-progress behaviour', () => {
   assert.equal(get(afterEq, 'p0').equipped, 4);
   assert.equal(get(afterEq, 'p0').weaponState.loaded, false);
   const afterEqNext = nextSolo(afterEq);
-  const drop = doAction(afterEqNext, 'unequip').state;
-  assert.equal(get(drop, 'p0').equipped, null);
-  assert.equal(get(drop, 'p0').weaponState.loaded, undefined);
-  let noDrop = makeDuel({ p0Level: 4, config: { allowUnarmedSwitch: false } });
-  setPlayer(noDrop, 'p0', { x: 1, y: 1, height: 0 }); setPlayer(noDrop, 'p1', { x: 0, y: 0, height: 0 });
-  assert.equal(matching(solo(noDrop), 'unequip').length, 0);
+  assert.equal(matching(afterEqNext, 'unequip').length, 0, 'equipped players no longer get a drop-weapon action');
+  let legacy = makeDuel({ p0Level: 4, config: { allowUnarmedSwitch: true } });
+  setPlayer(legacy, 'p0', { x: 1, y: 1, height: 0 }); setPlayer(legacy, 'p1', { x: 0, y: 0, height: 0 });
+  const legacyDrop = doAction(solo(legacy), 'unequip').state;
+  assert.equal(get(legacyDrop, 'p0').equipped, null, 'legacy config still works for explicit opt-in');
 });
 
 test('config switches: move-in-place, kick mode basis, reset/keep weapon progress, clear aim on death, carry across rounds', () => {
@@ -752,6 +751,27 @@ test('AI greedy priorities: takes a legal kill, advances death progress, recover
   const a1 = AI.chooseAction(ts, { difficulty: 'easy', rng: () => 0.999999 });
   assert.notEqual(a0.id, a1.id, 'tied options are selected by rng');
   assert.ok(ties.includes(a0.id) && ties.includes(a1.id));
+});
+
+test('AI more eagerly picks up its current-tier weapon, but still takes an immediate kill first', () => {
+  let s = makeDuel({ p0Level: 3 });
+  setPlayer(s, 'p0', { equipped: null, weaponState: {}, x: 1, y: 1, height: 0 });
+  setPlayer(s, 'p1', { x: 1, y: 1, height: 0 });
+  const st = solo(s);
+  assert.ok(legal(st).some((a) => a.type === 'equip'));
+  assert.equal(legal(st).some((a) => a.type === 'unequip'), false);
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const choice = AI.chooseAction(st, { difficulty, rng: mulberry32(61) });
+    assert.equal(choice.type, 'equip', `${difficulty} should pick up the current-tier weapon when no immediate kill is available`);
+  }
+  let lethal = makeDuel({ p0Level: 3 });
+  setPlayer(lethal, 'p0', { equipped: null, weaponState: {}, x: 1, y: 1, height: 0 });
+  setPlayer(lethal, 'p1', { x: 1, y: 1, height: 0, fistState: 'dazed' });
+  const lethalState = solo(lethal);
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const choice = AI.chooseAction(lethalState, { difficulty, rng: mulberry32(62) });
+    assert.equal(choice.type, 'fist-kill', `${difficulty} must not postpone a legal kill to equip`);
+  }
 });
 
 test('AI normal/hard threat evaluation: avoids being eliminated by a pending knife holder', () => {

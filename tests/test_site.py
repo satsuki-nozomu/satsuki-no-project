@@ -95,6 +95,7 @@ class PunchContentTests(unittest.TestCase):
             "punch-board-body",
             "punch-log",
             "punch-progress-note",
+            "punch-my-weapon",
             "punch-action-dialog",
         ):
             self.assertIn(f'id="{element_id}"', play)
@@ -102,6 +103,8 @@ class PunchContentTests(unittest.TestCase):
         self.assertIn('href="../"', play)
         self.assertIn('href="./"', play)
         self.assertIn("games/da-quan/play/index.html", self.outputs)
+        rules_js = (ROOT / "assets" / "games" / "punch" / "rules.js").read_text(encoding="utf-8")
+        self.assertIn("allowUnarmedSwitch: false", rules_js)
 
     def test_removed_placeholder_cards_and_updated_public_copy(self) -> None:
         for removed in ("games/slate-solitaire/index.html", "games/lamp-path/index.html", "games/night-train-notes/index.html"):

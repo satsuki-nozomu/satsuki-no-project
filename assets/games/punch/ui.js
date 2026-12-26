@@ -130,6 +130,14 @@
     event.stopPropagation();
   }
 
+  function weaponText(player) {
+    if (!player || !player.alive) return '—';
+    if (player.level >= 2 && player.equipped !== null && player.equipped === player.level) {
+      return Rules.WEAPONS[player.level] ? Rules.WEAPONS[player.level].name : '未知武器';
+    }
+    return player.level >= 2 ? '未持武器（拳）' : '无（拳）';
+  }
+
   function shortName(player) {
     if (player.isHuman) return '你';
     return '机' + player.id.slice(1);
@@ -252,6 +260,9 @@
       if (actor) phaseSummary += ' · 当前行动者：' + actor.name;
     }
     el.phaseSummary.textContent = phaseSummary;
+    if (el.myWeapon) {
+      el.myWeapon.innerHTML = '你的目前武器：<strong>' + escapeHtml(weaponText(controller.getHumanPlayer())) + '</strong>';
+    }
     el.speedToggle.checked = !!ui.settings.speed;
     el.setupSpeed.checked = !!ui.settings.speed;
     renderCommand();
@@ -392,7 +403,9 @@
         '<p class="punch-command__sub">' + (isHuman
           ? '只列出当前合法行动。点按行动类型；有多个目标/位置时会在弹窗中选择。每次行动后本回合行动权即结束。'
           : '机器人只查看公开状态，从合法动作集合里按评估函数选择；请稍候片刻。') +
-        '</p></div>';
+        '</p>' +
+        (actor ? '<p class="punch-command__weapon">目前武器：<strong>' + escapeHtml(weaponText(actor)) + '</strong></p>' : '') +
+        '</div>';
       if (isHuman) {
         var actions = controller.getHumanLegalActions();
         html += '<div class="punch-actions-zone"><div class="punch-zone-head"><span>可用行动</span><small>共 ' + actions.length + ' 个合法选项 · 只显示合法项</small></div>' +
@@ -512,9 +525,7 @@
       var classes = 'punch-player-card' + (p.isHuman ? ' is-human' : '') + (current ? ' is-current' : '') +
         (!p.alive && !p.exited ? ' is-eliminated' : '') + (p.exited ? ' is-exited' : '') +
         (playerIsPending(p) ? ' is-protected' : '');
-      var weapon = '无（拳）';
-      if (p.alive && p.equipped !== null && p.equipped === p.level && p.level >= 2) weapon = Rules.WEAPONS[p.level].name;
-      else if (p.alive && p.level >= 2) weapon = '未持武器（拳）';
+      var weapon = weaponText(p);
       var tags = Rules.playerStatusTexts(state, p);
       if (state.status === 'gameover') {
         if (tags.length === 0) tags = ['对局结束'];
@@ -533,7 +544,7 @@
         '<div class="punch-player-card__chips">' + protection + standing + '</div></div>' +
         '<div class="punch-player-card__stats">' +
         '<div class="punch-stat"><span>等级</span><strong>Lv.' + p.level + '</strong></div>' +
-        '<div class="punch-stat"><span>武器</span><strong>' + escapeHtml(weapon) + '</strong></div>' +
+        '<div class="punch-stat"><span>目前武器</span><strong>' + escapeHtml(weapon) + '</strong></div>' +
         '<div class="punch-stat"><span>高度 / 位置</span><strong>' + pos + '</strong></div>' +
         '<div class="punch-stat"><span>淘汰数</span><strong>本轮 ' + p.eliminationsRound + ' / 累计 ' + p.eliminationsTotal + '</strong></div>' +
         '</div>' +
@@ -662,6 +673,7 @@
     el.end = $('punch-end');
     el.turnLabel = $('punch-turn-label');
     el.phaseSummary = $('punch-phase-summary');
+    el.myWeapon = $('punch-my-weapon');
     el.commandBody = $('punch-command-body');
     el.orderPanel = document.querySelector('.punch-order');
     el.orderBody = $('punch-order-body');

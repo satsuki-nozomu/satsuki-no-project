@@ -827,11 +827,23 @@
   line-height: 1.35;
 }
 
-.punch-toolbar__turn > p:last-child {
+.punch-toolbar__turn #punch-phase-summary {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
   line-height: 1.6;
+}
+
+.punch-toolbar__weapon {
+  margin: 5px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.punch-toolbar__weapon strong {
+  color: var(--amber-strong);
+  font-weight: 750;
 }
 
 .punch-toolbar__controls {
@@ -1012,6 +1024,26 @@
   color: var(--ink-soft);
   font-size: 0.86rem;
   line-height: 1.8;
+}
+
+.punch-command__weapon {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--panel-soft);
+  font-size: 0.77rem;
+  line-height: 1.6;
+}
+
+.punch-command__weapon strong {
+  color: var(--ink);
+  font-weight: 750;
 }
 
 .punch-zone-head {
