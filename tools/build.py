@@ -18,8 +18,11 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urlparse
 
+import md_lite
+
 
 ROOT = Path(__file__).resolve().parent.parent
+PUNCH_SRC = ROOT / "games-src" / "punch"
 MANIFEST_NAME = ".build-manifest.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 YEAR_RE = re.compile(r"^\d{4}$")
@@ -230,6 +233,9 @@ def validate_category(nav: Dict[str, Any], data: Dict[str, Any]) -> Dict[str, An
         palette = card.get("palette", nav["palette"])
         need(palette in PALETTES, f"{loc}: palette 只能是 {' / '.join(PALETTES)}")
         card["palette"] = palette
+        if "gameId" in card:
+            need(is_text(card["gameId"]), f"{loc}: gameId 必须是非空字符串")
+            need(card["gameId"] in ("punch",), f"{loc}: 目前 gameId 只支持 punch")
     return data
 
 
@@ -292,6 +298,7 @@ ICONS: Dict[str, str] = {
     "spark": '<path d="M12 2.8c.6 5.2 2.7 7.3 7.9 7.9-5.2.6-7.3 2.7-7.9 7.9-.6-5.2-2.7-7.3-7.9-7.9 5.2-.6 7.3-2.7 7.9-7.9Z"/>',
     "compass": '<circle cx="12" cy="12" r="9"/><path d="m15.7 8.3-2.1 5.3-5.3 2.1 2.1-5.3z"/>',
     "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "play": '<path d="M8 5.2v13.6L19 12 8 5.2Z" fill="currentColor" stroke="none"/>',
 }
 
 BRAND_MARK = (
@@ -350,9 +357,11 @@ def layout(
     asset_url: Callable[[str], str],
     url_for: Callable[[str], str],
     body_class: str,
+    extra_head: str = "",
 ) -> str:
     full_title = f"{title}｜{site['siteName']}" if title else site["siteName"]
     meta_description = short_description(description)
+    extra_head_html = ("\n" + extra_head.strip()) if extra_head.strip() else ""
 
     nav_links: List[str] = []
     menu_links: List[str] = []
@@ -451,7 +460,7 @@ def layout(
     }})();
   </script>
   <link rel="stylesheet" href="{esc(asset_url('assets/css/style.css'))}">
-  <script src="{esc(asset_url('assets/js/site.js'))}" defer></script>
+  <script src="{esc(asset_url('assets/js/site.js'))}" defer></script>{extra_head_html}
 </head>
 <body class="{esc(body_class)}">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -635,6 +644,111 @@ def render_intro_page(
     )
 
 
+def game_tabs(handbook_href: str, play_href: str, active: str) -> str:
+    def tab(key: str, label: str, href: str, icon_name: str) -> str:
+        classes = "punch-tab is-active" if key == active else "punch-tab"
+        current = ' aria-current="page"' if key == active else ""
+        return f'<a class="{classes}" href="{esc(href)}"{current}>{icon(icon_name)}<span>{esc(label)}</span></a>'
+
+    return (
+        '<nav class="punch-tabs" aria-label="《打拳》页面切换">'
+        + tab("handbook", "玩家手册", handbook_href, "book")
+        + tab("play", "人机对战", play_href, "play")
+        + "</nav>"
+    )
+
+
+def render_punch_rulebook() -> str:
+    """Embed the complete manual (from the supplied Markdown) plus the disclosed rule-interpretation notes."""
+    manual_text = (PUNCH_SRC / "manual.md").read_text(encoding="utf-8-sig")
+    result = md_lite.render_manual(manual_text, heading_offset=1)
+    notes = json.loads((PUNCH_SRC / "rule-notes.json").read_text(encoding="utf-8-sig"))
+    toc = "".join(
+        f'<li><a href="#{esc(item["id"])}">{esc(item["label"])}</a></li>' for item in result.toc
+    )
+    rows = []
+    for index, note in enumerate(notes, start=1):
+        rows.append(
+            "<tr>"
+            f'<td class="rule-note-num">{index:02d}</td>'
+            f'<td><strong>{esc(note["question"])}</strong></td>'
+            f'<td>{esc(note["decision"])}</td>'
+            f'<td><code>{esc(note["switch"])}</code></td>'
+            "</tr>"
+        )
+    return f"""
+<section class="punch-manual" id="manual" aria-label="《打拳》玩家手册全文">
+  <div class="punch-manual__banner">
+    <p class="eyebrow">PLAYER HANDBOOK / 完整规则</p>
+    <p>以下是随任务提供的《打拳》玩家手册全文，未删节；规则表、示例与 40 条 FAQ 均按原文展示。黄色口径表是实现补充，不是手册原文。窄屏下表格可在自己的框内左右滑动查看全部列。</p>
+  </div>
+  <nav class="punch-manual-toc" aria-label="玩家手册目录">
+    <p class="punch-manual-toc__label">手册目录</p>
+    <ol>{toc}</ol>
+  </nav>
+  <div class="punch-manual__content">
+    {result.html}
+  </div>
+  <section class="punch-rule-notes" id="rule-notes" aria-labelledby="punch-rule-notes-title">
+    <p class="eyebrow">IMPLEMENTATION NOTES / 规则口径</p>
+    <h3 id="punch-rule-notes-title">待确认问题与当前实现口径</h3>
+    <p>手册未写明或可能有不同理解的地方，先按最保守、最接近原文的方式实现，并保留为 <code>assets/games/punch/rules.js</code> 的可配置项。这一节不是手册原文；修改配置后从下一局生效。</p>
+    <div class="md-table-wrap" tabindex="0" role="region" aria-label="实现口径与待确认问题（可横向滚动）">
+      <table class="md-table rule-notes-table">
+        <thead><tr><th scope="col">#</th><th scope="col">待确认问题</th><th scope="col">当前保守口径</th><th scope="col">配置开关</th></tr></thead>
+        <tbody>{"".join(rows)}</tbody>
+      </table>
+    </div>
+    <p class="punch-rule-notes__foot">待确认问题的独立文档位于仓库 <code>docs/PUNCH_RULE_QUESTIONS.md</code>；默认配置与所有开关见 <code>assets/games/punch/rules.js</code> 顶部的 <code>DEFAULT_CONFIG</code>。</p>
+  </section>
+</section>
+"""
+
+
+def render_punch_play_page(
+    site: Dict[str, Any],
+    category: Dict[str, Any],
+    card: Dict[str, Any],
+    route: str,
+    url_for: Callable[[str], str],
+) -> str:
+    nav = category["nav"]
+    category_route = nav["slug"]
+    detail_route = f"{category_route}/{card['slug']}"
+    template = (PUNCH_SRC / "play-body.html").read_text(encoding="utf-8-sig")
+    body = template.replace(
+        "{{BREADCRUMBS}}",
+        breadcrumbs([("首页", ""), (nav["label"], category_route), (card["title"], detail_route), ("人机对战", None)], url_for),
+    ).replace(
+        "{{GAME_TABS}}",
+        game_tabs(url_for(detail_route), url_for(route), "play"),
+    )
+
+    def asset(path: str) -> str:
+        return asset_prefix(route) + path
+
+    extra_head = "\n".join(
+        [
+            f'<link rel="stylesheet" href="{esc(asset("assets/games/punch/punch.css"))}">',
+            f'<script src="{esc(asset("assets/games/punch/rules.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/punch/ai.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/punch/controller.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/punch/ui.js"))}" defer></script>',
+        ]
+    )
+    return layout(
+        site=site,
+        title=f"{card['title']} · 人机对战",
+        description=card["summary"],
+        body=body,
+        active_slug=nav["slug"],
+        asset_url=asset,
+        url_for=url_for,
+        body_class="page-punch-play",
+        extra_head=extra_head,
+    )
+
+
 def render_card(
     card: Dict[str, Any],
     index: int,
@@ -645,6 +759,11 @@ def render_card(
     href = url_for(f"{nav['slug']}/{card['slug']}")
     title = esc(card["title"])
     actions = []
+    if card.get("gameId") == "punch":
+        play_href = url_for(f"{nav['slug']}/{card['slug']}/play")
+        actions.append(
+            f'<a class="card-play-link" href="{esc(play_href)}" aria-label="开始《{title}》人机对战"><span>开始对战</span>{icon("play")}</a>'
+        )
     if card["externalUrl"]:
         actions.append(
             f'<a class="project-card__external" href="{esc(card["externalUrl"])}" target="_blank" '
@@ -769,11 +888,34 @@ def render_detail_page(
     cards = category["data"]["cards"]
     slug = card["slug"]
     category_route = nav["slug"]
+    is_punch = card.get("gameId") == "punch"
+    play_href = url_for(f"{category_route}/{slug}/play") if is_punch else ""
+    tabs_html = game_tabs(url_for(f"{category_route}/{slug}"), play_href, "handbook") if is_punch else ""
+    manual_html = render_punch_rulebook() if is_punch else ""
+    extra_head = (
+        f'<link rel="stylesheet" href="{esc(asset_prefix(route) + "assets/games/punch/punch.css")}">'
+        if is_punch else ""
+    )
+    head_play = (
+        f'<div class="punch-detail-cta"><a class="btn btn--primary" href="{esc(play_href)}">{icon("play")} 开始人机对战</a>'
+        '<span>1 名人类玩家 · 1–6 个机器人 · 无需联网</span></div>'
+        if is_punch else ""
+    )
+    manual_toc = (
+        '<li><a class="toc-link" data-spy-link href="#manual">完整玩家手册</a></li>' if is_punch else ""
+    )
+    entry_eyebrow = "PLAY / 本地人机对战" if is_punch else "ENTRY / 项目入口"
+    entry_title = "开始对战" if is_punch else "项目入口"
+    entry_toc_label = "开始对战" if is_punch else "项目入口"
     body_paragraphs = "".join(f"<p>{esc(paragraph)}</p>" for paragraph in card["body"])
     note_items = "".join(f"<li>{esc(note)}</li>" for note in card["notes"])
     facts_badge = status_badge(card["status"])
     entry_note = esc(card["entryNote"])
-    if card["externalUrl"]:
+    if is_punch:
+        entry_action = (
+            f'<a class="btn btn--primary" href="{esc(play_href)}">进入人机对战 {icon("arrow-right")}</a>'
+        )
+    elif card["externalUrl"]:
         entry_action = (
             f'<a class="btn btn--primary" href="{esc(card["externalUrl"])}" target="_blank" rel="noopener noreferrer">'
             f'打开外部项目 {icon("arrow-up-right")}</a>'
@@ -803,6 +945,7 @@ def render_detail_page(
     {breadcrumbs([('首页', ''), (nav['label'], category_route), (card['title'], None)], url_for)}
     <div class="detail-layout">
       <article class="detail-article panel palette-{esc(card['palette'])}">
+{tabs_html}
         <header class="detail-head">
           <div class="detail-meta">
             {facts_badge}
@@ -814,6 +957,7 @@ def render_detail_page(
           <h1>{esc(card["title"])}</h1>
           <p class="detail-summary">{esc(card["summary"])}</p>
           {tag_list(card["tags"])}
+{head_play}
         </header>
 
         <div class="doc-divider" role="presentation"></div>
@@ -823,6 +967,8 @@ def render_detail_page(
           {body_paragraphs}
         </section>
 
+{manual_html}
+
         <section class="detail-section" id="notes">
           <h2>{esc(card["notesTitle"])}</h2>
           <ul class="note-list">{note_items}</ul>
@@ -830,8 +976,8 @@ def render_detail_page(
 
         <section class="entry-box" id="entry" aria-labelledby="entry-title">
           <div class="entry-box__copy">
-            <p class="eyebrow">ENTRY / 项目入口</p>
-            <h2 id="entry-title">项目入口</h2>
+            <p class="eyebrow">{esc(entry_eyebrow)}</p>
+            <h2 id="entry-title">{esc(entry_title)}</h2>
             <p>{entry_note}</p>
           </div>
           <div class="entry-box__action">{entry_action}</div>
@@ -862,8 +1008,9 @@ def render_detail_page(
           <nav aria-label="本页目录">
             <ul class="toc-nav">
               <li><a class="toc-link is-active" data-spy-link href="#about">项目小记</a></li>
+{manual_toc}
               <li><a class="toc-link" data-spy-link href="#notes">{esc(card["notesTitle"])}</a></li>
-              <li><a class="toc-link" data-spy-link href="#entry">项目入口</a></li>
+              <li><a class="toc-link" data-spy-link href="#entry">{esc(entry_toc_label)}</a></li>
             </ul>
           </nav>
         </section>
@@ -881,6 +1028,7 @@ def render_detail_page(
         asset_url=lambda path: asset_prefix(route) + path,
         url_for=url_for,
         body_class="page-detail",
+        extra_head=extra_head,
     )
 
 
@@ -940,6 +1088,12 @@ def build_html_outputs() -> Tuple[Dict[str, Any], Dict[str, str]]:
             outputs[f"{detail_route}/index.html"] = render_detail_page(
                 site, category, card, index, detail_route, detail_url_for
             )
+            if card.get("gameId") == "punch":
+                play_route = f"{detail_route}/play"
+                play_url_for = lambda target, current=play_route: relative_url(current, target)
+                outputs[f"{play_route}/index.html"] = render_punch_play_page(
+                    site, category, card, play_route, play_url_for
+                )
 
     outputs["404.html"] = render_not_found(site)
     return site, outputs
@@ -966,6 +1120,12 @@ def is_generated_relative(rel: str) -> bool:
         return SLUG_RE.fullmatch(parts[0]) is not None
     if len(parts) == 3 and parts[2] == "index.html":
         return SLUG_RE.fullmatch(parts[0]) is not None and SLUG_RE.fullmatch(parts[1]) is not None
+    if len(parts) == 4 and parts[3] == "index.html":
+        return (
+            SLUG_RE.fullmatch(parts[0]) is not None
+            and SLUG_RE.fullmatch(parts[1]) is not None
+            and SLUG_RE.fullmatch(parts[2]) is not None
+        )
     return False
 
 

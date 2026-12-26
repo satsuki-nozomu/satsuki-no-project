@@ -16,7 +16,7 @@
    - slug 只使用小写英文、数字、连字符（`^[a-z0-9]+(?:-[a-z0-9]+)*$`），不使用中文、空格或特殊字符。
 4. **真实静态目录**：栏目与卡片详情必须是实际目录中的 `index.html`，不依赖服务端路由，不使用 History API，刷新和书签直达都必须正常。根 `index.html` 直接显示“项目介绍”。
 5. **链接相对化**：站内导航、资源、目录卡片、详情页跳转使用相对路径；`data/site.js` 保留 `basePath: "/satsuki-no-project"`，只用于 404 与预览。不要在内部链接硬编码用户名/域名。本地 `file://` 双击和 Pages 子路径都必须可打开。
-6. **单一内容源**：内容在 `data/site.js`、`data/intro.js`、`data/games.js`、`data/hap-projects.js`；生成的 `*.html` 不要直接编辑。每次改数据后运行 `python tools/build.py`，并把生成的 HTML 一起提交，保持仓库根目录可直接双击。
+6. **单一内容源**：栏目与卡片内容在 `data/site.js`、`data/intro.js`、`data/games.js`、`data/hap-projects.js`；《打拳》的完整规则原文在 `games-src/punch/manual.md`，对战页模板与规则口径表在 `games-src/punch/`。生成的 `*.html` 不要直接编辑。每次改数据后运行 `python tools/build.py`，并把生成的 HTML 一起提交，保持仓库根目录可直接双击。
 7. **素材与背景**：壁纸固定在 `assets/bg.jpg`（由用户在本次任务提供），全站通过 `assets/css/style.css` 的 `body` 相对 URL `../bg.jpg` 使用；保留 `background-size: cover; background-position: center; background-attachment: fixed`，窄屏（≤760px）已切为 `scroll`。白色/深色蒙板 `body::before` 必须保持 `fixed; inset: 0; z-index: 0; pointer-events: none;`，内容层高于它。主题默认浅色。
 8. **禁止搬运参考站内容**：只参考了 OI Wiki 的文档分栏与 Whale's Garden 的卡片目录形式；不要复制这两站的文案、题目、项目名、图片或素材。所有新增文案应原创，或明确标注为占位/已授权转载。
 9. **凭据安全**：永远不要把 PAT、OAuth token、密码写入仓库文件、提交信息、聊天提示词或日志。不要索要 GitHub 密码。若必须认证，先查 `gh auth status`；未登录时引导用户用浏览器设备授权，或在安全环境用仅限本仓库所需权限的 fine-grained PAT。不要复用或打印无关凭据。
@@ -27,10 +27,14 @@
 - 顶栏登记：`data/site.js` → `nav` 数组（slug、label、type、icon、code、palette、description、dataFile、dataGlobal）。
 - 文档式介绍：`data/intro.js`（`sidebar` / `toc` 的 `#锚点` 对应 `welcome` 或 `sections[].id`；`kind: "directory"` 自动列出卡片栏目）。
 - 卡片数据：`data/games.js`、`data/hap-projects.js` 的 `cards`；字段表见 README。
-- **`hap项目` 的准确含义**：用户制作的 HarmonyOS 系统安装包（HAP），不是网页小实验。当前只收录 `ebookreader`（みゃー姉 — 本地电子书阅读器）这一个真实项目，外链固定为 <https://github.com/satsuki-nozomu/ebookreader>，卡片地址为 `hap-projects/ebookreader/`。除非用户明确要求增加新的真实 HAP 项目，否则不要往这个栏目补占位条目；`小游戏` 仍是 3 张原创占位卡片。
+- **`hap项目` 的准确含义**：用户制作的 HarmonyOS 系统安装包（HAP），不是网页小实验。当前只收录 `ebookreader`（みゃー姉 — 本地电子书阅读器）这一个真实项目，外链固定为 <https://github.com/satsuki-nozomu/ebookreader>，卡片地址为 `hap-projects/ebookreader/`。除非用户明确要求增加新的真实 HAP 项目，否则不要往这个栏目补占位条目。
+- **`小游戏` 的当前内容**：4 张卡片 = 《打拳》真实可玩 + 3 张原创占位卡片。`data/games.js` 中《打拳》带有 `"gameId": "punch"`；构建器据此生成规则页 `games/da-quan/` 与人机对战页 `games/da-quan/play/`。不要把它改回普通占位卡片。
+- **《打拳》的实现边界**：规则只能写在 `assets/games/punch/rules.js`（无 DOM）；`ai.js` 只用公开状态和合法动作，猜拳层 `chooseGesture(rng)` 不接收状态 / 人类选择；`controller.js` 管阶段机并在人类出拳前私存机器人手势；`ui.js` 只渲染与交互。对战页通过 `games-src/punch/play-body.html` 与 `tools/build.py` 的专用分支生成。规则原文 `games-src/punch/manual.md` 不得删节；标题 / 5 张表格 / 40 条 FAQ 完整展示，文末另附 `rule-notes.json` 驱动、明确标注非原文的口径表。完整待确认清单见 `docs/PUNCH_RULE_QUESTIONS.md`。
+- **《打拳》规则口径**：`rules.js` 的 `DEFAULT_CONFIG` 是唯一默认口径值来源；改动默认值或选项时同步 `games-src/punch/rule-notes.json`、`docs/PUNCH_RULE_QUESTIONS.md`、测试与规则页附录。金指严格口径（`goldWinRequiresAllKills: true`、`goldWinImmediateOnReach: false`）与 `AI.goldFrontRunnerId` 的“领先者确定后其他机器人空过”策略是配套的：没有它，7 人局会在全员金指后极难结束；不要把这条 AI 策略误写进规则引擎。
+- **《打拳》测试**：修改规则、AI、控制器或页面操作后运行 `node tests/punch.test.cjs`（仅开发用，站点运行不依赖 Node）。必须连同 `python tools/build.py --check` 一起通过。
 - 构建：`python tools/build.py`；同步检查：`python tools/build.py --check`；干净上线目录：`python tools/build.py --output _site`。
 - 预览：直接双击 `index.html`，或 `python tools/preview.py` → <http://127.0.0.1:8000/satsuki-no-project/>。
-- 输出：`index.html`、`project-intro/index.html`、`games/index.html`、`games/<slug>/index.html`、`hap-projects/index.html`、`hap-projects/<slug>/index.html`、`404.html`、`.nojekyll`、`.build-manifest.json`。
+- 输出：`index.html`、`project-intro/index.html`、`games/index.html`、`games/<slug>/index.html`、`games/da-quan/play/index.html`、`hap-projects/index.html`、`hap-projects/<slug>/index.html`、`404.html`、`.nojekyll`、`.build-manifest.json`。
 - 全部生成 HTML 开头有“由 tools/build.py 生成，不要直接编辑”的注释，`.build-manifest.json` 记录上次生成的文件集合，构建时安全清理过期生成页。
 - 部署：`.github/workflows/pages.yml`，`push main` 或 `workflow_dispatch`；Source 必须为 GitHub Actions；发布目录为 CI 临时产物 `_site/`。工作流先在 runner 上重建 `_site`，所以只改数据并推送也能上线，但本地工作副本仍需运行构建后提交，保持可双击和 `--check` 通过。
 
@@ -73,7 +77,7 @@
 ### 新增卡片
 
 1. 选择栏目：小游戏 → `data/games.js`；hap项目 → `data/hap-projects.js`。
-2. 在 `cards` 末尾加对象：`slug`（唯一、合法）、`title`、`status`（只能是 `已完成` / `进行中` / `转载`）、`year`（四位字符串）、`summary`（一两句）、`tags`、`body`（段落数组）、`notesTitle`、`notes`、`entryNote`、可选 `palette` 与 `externalUrl`。模板见 README。
+2. 在 `cards` 末尾加对象：`slug`（唯一、合法）、`title`、`status`（只能是 `已完成` / `进行中` / `转载`）、`year`（四位字符串）、`summary`（一两句）、`tags`、`body`（段落数组）、`notesTitle`、`notes`、`entryNote`、可选 `palette` 与 `externalUrl`。模板见 README。当前只有《打拳》可加 `"gameId": "punch"`，会触发专用规则页 / 对战页的生成与校验；普通卡片不要填。
 3. 若 `externalUrl` 有值，卡片和详情页会出现外部按钮；**仍保留**静态详情页，不要把详情页改成跳转页。
 4. `python tools/build.py` → `--check` → 验证列表与详情 → 提交推送 → 等 Actions → 检查线上 URL。完整 slug 地址为 `https://satsuki-nozomu.github.io/satsuki-no-project/<栏目slug>/<卡片slug>/`。
 

@@ -1,0 +1,159 @@
+<main id="main-content" class="site-main page-stage punch-page">
+  <div class="container punch-container">
+    {{BREADCRUMBS}}
+    {{GAME_TABS}}
+
+    <header class="punch-hero panel">
+      <div class="punch-hero__copy">
+        <p class="eyebrow">MINI GAMES / PUNCH · LOCAL PLAY</p>
+        <h1>打拳 <span class="punch-hero__tag">人机对战</span></h1>
+        <p class="punch-hero__lead">石头剪刀布决定谁有资格行动，十二级武器与三维空间走位交织成一场回合制淘汰战。先选好机器人与难度，再让拳头说话。</p>
+        <ul class="punch-hero__badges" aria-label="对战特性">
+          <li>1 名人类玩家</li>
+          <li>1–6 个机器人</li>
+          <li>无需联网</li>
+          <li>猜拳均匀随机</li>
+        </ul>
+      </div>
+      <div class="punch-hero__seal" aria-hidden="true">
+        <span>拳</span>
+        <small>LOCAL / H2H</small>
+      </div>
+    </header>
+
+    <noscript>
+      <div class="punch-noscript panel">人机对战需要启用 JavaScript。你仍然可以返回<a href="../">完整玩家手册</a>阅读规则。</div>
+    </noscript>
+
+    <section class="punch-setup panel" id="punch-setup" aria-labelledby="punch-setup-title">
+      <div class="punch-section-head">
+        <div>
+          <p class="section-kicker">MATCH SETUP</p>
+          <h2 id="punch-setup-title">开始一局</h2>
+        </div>
+        <a class="punch-text-link" href="../">先读玩家手册 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="punch-setup__grid">
+        <label class="punch-field" for="punch-bot-count">
+          <span class="punch-field__label">机器人数量 <small>默认 3，可选 1–6</small></span>
+          <select id="punch-bot-count" name="punch-bot-count">
+            <option value="1">1 个机器人 · 双人模式</option>
+            <option value="2">2 个机器人</option>
+            <option value="3" selected>3 个机器人</option>
+            <option value="4">4 个机器人</option>
+            <option value="5">5 个机器人</option>
+            <option value="6">6 个机器人</option>
+          </select>
+          <small class="punch-field__hint">1 个机器人时按双人模式“每轮胜者升 1 级”；2–6 个机器人时按多人模式结算淘汰数。</small>
+        </label>
+        <label class="punch-field" for="punch-difficulty">
+          <span class="punch-field__label">机器人难度 <small>默认普通</small></span>
+          <select id="punch-difficulty" name="punch-difficulty">
+            <option value="easy">简单 · 贪心评估</option>
+            <option value="normal" selected>普通 · 贪心 + 威胁评估</option>
+            <option value="hard">困难 · 1 步前瞻</option>
+          </select>
+          <small class="punch-field__hint">三档都只从合法行动中选择，同分随机；困难会推演下一名行动者的最优回应。</small>
+        </label>
+        <div class="punch-field">
+          <span class="punch-field__label">机器人行动节奏</span>
+          <label class="punch-switch" for="punch-setup-speed">
+            <input type="checkbox" id="punch-setup-speed" name="punch-setup-speed">
+            <span class="punch-switch__track" aria-hidden="true"></span>
+            <span>加速模式</span>
+          </label>
+          <small class="punch-field__hint">不加速时，机器人每次行动前会短暂停留并显示“思考中”，行动后写入日志；可随时在顶部再次切换。</small>
+        </div>
+      </div>
+      <div class="punch-setup__actions">
+        <button class="btn btn--primary punch-start-btn" id="punch-start" type="button">开始对战 <span aria-hidden="true">→</span></button>
+        <p>对局只保存在当前页面内存中；刷新会重新开始，但本机会记住机器人数量、难度与加速设置。</p>
+      </div>
+    </section>
+
+    <section class="punch-arena" id="punch-arena" aria-label="《打拳》对战区" hidden>
+      <div class="punch-toolbar panel">
+        <div class="punch-toolbar__turn">
+          <p class="eyebrow">CURRENT TURN</p>
+          <h2 id="punch-turn-label">第 1 轮 · 第 1 回合</h2>
+          <p id="punch-phase-summary">准备开始</p>
+        </div>
+        <div class="punch-toolbar__controls">
+          <label class="punch-switch punch-switch--compact" for="punch-speed-toggle">
+            <input type="checkbox" id="punch-speed-toggle">
+            <span class="punch-switch__track" aria-hidden="true"></span>
+            <span>加速</span>
+          </label>
+          <button type="button" class="btn btn--secondary punch-tool-btn" id="punch-restart">重新开始</button>
+          <button type="button" class="btn btn--secondary punch-tool-btn" id="punch-end">结束对局</button>
+        </div>
+      </div>
+
+      <div class="punch-grid">
+        <section class="punch-panel punch-command" id="punch-command" aria-labelledby="punch-command-title">
+          <h2 class="sr-only" id="punch-command-title">当前回合操作台</h2>
+          <div id="punch-command-body"></div>
+        </section>
+
+        <section class="punch-panel punch-order" aria-labelledby="punch-order-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">INITIATIVE</p>
+              <h2 id="punch-order-title">行动顺序</h2>
+            </div>
+            <span class="punch-panel__hint">先手保护生效中</span>
+          </div>
+          <div id="punch-order-body"></div>
+        </section>
+
+        <section class="punch-panel punch-players" aria-labelledby="punch-players-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">PLAYERS</p>
+              <h2 id="punch-players-title">玩家列表</h2>
+            </div>
+            <span class="punch-panel__hint">淘汰数：本轮 / 累计</span>
+          </div>
+          <div id="punch-players-body"></div>
+        </section>
+
+        <section class="punch-panel punch-board" aria-labelledby="punch-board-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">3D SPACE · 2D LAYERS</p>
+              <h2 id="punch-board-title">高度层 × 位置格</h2>
+            </div>
+            <span class="punch-panel__hint">每层网格坐标对齐；同格可叠放多名玩家</span>
+          </div>
+          <p class="punch-board__legend"><span class="punch-token punch-token--human">你</span> 人类玩家 <span class="punch-token punch-token--bot">机1</span> 机器人 · 高亮描边 = 当前行动者。同一水平位置 (x, y) 在不同高度层中位于相同的格位。</p>
+          <div id="punch-board-body" class="punch-board__body"></div>
+        </section>
+
+        <section class="punch-panel punch-log-panel" aria-labelledby="punch-log-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">MATCH LOG</p>
+              <h2 id="punch-log-title">行动日志</h2>
+            </div>
+            <span class="punch-panel__hint">最新记录在下方</span>
+          </div>
+          <ol id="punch-log" class="punch-log" role="log" aria-live="polite" aria-label="行动日志"></ol>
+        </section>
+      </div>
+    </section>
+
+    <dialog id="punch-action-dialog" class="punch-dialog" aria-labelledby="punch-dialog-title">
+      <form method="dialog" class="punch-dialog__inner">
+        <div class="punch-dialog__head">
+          <div>
+            <p class="eyebrow">CHOOSE ACTION</p>
+            <h2 id="punch-dialog-title">选择行动</h2>
+          </div>
+          <button type="submit" class="punch-dialog__close" aria-label="关闭选择窗口">×</button>
+        </div>
+        <p class="punch-dialog__hint" id="punch-dialog-hint"></p>
+        <div class="punch-dialog__options" id="punch-dialog-options"></div>
+      </form>
+    </dialog>
+  </div>
+</main>

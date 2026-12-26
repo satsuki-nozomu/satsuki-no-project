@@ -3,6 +3,8 @@
   "files": [
     ".nojekyll",
     "404.html",
+    "games/da-quan/index.html",
+    "games/da-quan/play/index.html",
     "games/index.html",
     "games/lamp-path/index.html",
     "games/night-train-notes/index.html",

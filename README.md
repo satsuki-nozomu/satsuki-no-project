@@ -18,7 +18,7 @@
 | 小游戏 | `games` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/games/> |
 | hap项目 | `hap-projects` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/> |
 
-根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 4 张卡片：`hap项目` 收录 1 个真实的 HarmonyOS 安装包项目，`小游戏` 保留 3 张原创占位卡片。
+根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 5 张卡片：`hap项目` 收录 1 个真实的 HarmonyOS 安装包项目；`小游戏` 有 1 个真实可玩的本地人机对战《打拳》，另有 3 张原创占位卡片。
 
 > **hap项目 = HarmonyOS 系统安装包（HAP）。** 当前只有一个真实项目：[みゃー姉 — 本地电子书阅读器](https://github.com/satsuki-nozomu/ebookreader)，其 HAP 位于仓库 `dist/ebookreader-entry-default-unsigned.hap`；该包尚未签名，安装前请按仓库 README 完成签名。
 
@@ -26,6 +26,7 @@
 
 | 栏目 | 卡片 slug | 卡片详情地址 |
 | --- | --- | --- |
+| 小游戏 | `da-quan` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册；[人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)） |
 | 小游戏 | `slate-solitaire` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/slate-solitaire/> |
 | 小游戏 | `lamp-path` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/lamp-path/> |
 | 小游戏 | `night-train-notes` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/night-train-notes/> |
@@ -39,7 +40,10 @@ satsuki_no_project/
 ├─ project-intro/index.html    # 项目介绍栏目页
 ├─ games/
 │  ├─ index.html               # 小游戏卡片列表
-│  └─ <卡片slug>/index.html    # 静态卡片详情（由构建脚本生成）
+│  ├─ da-quan/
+│  │  ├─ index.html            # 《打拳》卡片详情：完整规则手册（由构建脚本生成）
+│  │  └─ play/index.html       # 《打拳》本地人机对战（由构建脚本生成）
+│  └─ <其他卡片slug>/index.html
 ├─ hap-projects/
 │  ├─ index.html               # hap项目卡片列表
 │  └─ <卡片slug>/index.html    # 静态卡片详情（由构建脚本生成）
@@ -52,9 +56,17 @@ satsuki_no_project/
 │  ├─ bg.jpg                   # 全站壁纸（用户提供）
 │  ├─ favicon.svg
 │  ├─ css/style.css            # 全站样式、主题、蒙板、响应式
-│  └─ js/site.js               # 主题、菜单、目录高亮
+│  ├─ js/site.js               # 主题、菜单、目录高亮
+│  └─ games/punch/             # 《打拳》：rules.js / ai.js / controller.js / ui.js / punch.css
+├─ games-src/punch/
+│  ├─ manual.md                # 用户提供的完整玩家手册原文（365 行）
+│  ├─ play-body.html           # 对战页正文模板
+│  └─ rule-notes.json          # 展示在规则页末尾的实现口径与待确认问题
+├─ tests/punch.test.cjs        # 规则 / AI / 控制器测试（仅开发用 Node，不是站点依赖）
+├─ docs/PUNCH_RULE_QUESTIONS.md# 独立的规则口径与待确认问题清单
 ├─ tools/
 │  ├─ build.py                 # 标准库静态生成脚本
+│  ├─ md_lite.py               # 手册 Markdown 子集的确定性转换
 │  └─ preview.py               # 模拟 Pages 子路径的本地预览
 ├─ .github/workflows/pages.yml # 推送后自动构建并部署
 ├─ 404.html                    # 静态 404 页
@@ -62,19 +74,19 @@ satsuki_no_project/
 └─ UPDATE_PROMPT_TEMPLATE.md   # 后续更新提示词模板
 ```
 
-生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是唯一内容源；HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
+生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是栏目与卡片文字的唯一内容源；《打拳》的完整手册唯一来源是 `games-src/punch/manual.md`。HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
 
 ## 设计与技术
 
 - 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**站点文案、图形、样式和代码均为本站原创**，真实项目《みゃー姉》的信息按其公开仓库的 README 与发行说明整理，没有复制参考站的文案、题目、项目名或素材。
 - 全站无搜索框、无搜索逻辑、无 React/Vue/Next、无 npm/Node 构建链、无外部 CDN、无外部字体或图标库、无统计/追踪脚本。
-- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。关闭 JavaScript 仍可浏览和跳转。
+- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》对战外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。《打拳》对人机对战页是本地原生 JavaScript，不联网；关闭 JavaScript 仍能读完整规则，对战页会提示需要启用 JavaScript。
 - 栏目地址为 `/<栏目slug>/`，卡片地址为 `/<栏目slug>/<卡片slug>/`，全部是真实目录中的 `index.html`，不使用 History API，也没有服务端路由。
 - 内部链接、样式、脚本和壁纸全部使用相对路径；`data/site.js` 中仍保留固定配置 `basePath: "/satsuki-no-project"`，用于静态 404 页与本地预览。没有在内部链接里硬编码 GitHub 用户名或完整域名。
 - 全站固定壁纸在 `assets/css/style.css` 中通过 `url("../bg.jpg")` 引用：`background-size: cover; background-position: center; background-attachment: fixed;`；窄屏（≤760px）下改为 `scroll` 以照顾移动端合成性能。
 - 壁纸之上、所有正文之下有一层固定蒙板：浅色 `rgba(246, 249, 255, 0.72)`，深色 `rgba(11, 16, 28, 0.79)`，`position: fixed; inset: 0; pointer-events: none; z-index: 0;`；正文层 `z-index: 1` 以上。内容区、边栏和卡片均为半透明磨砂面板。
 - 主题默认浅色，可手动切换深色并存到 `localStorage`；跟随 `prefers-reduced-motion` 降低动效。
-- 响应式：桌面三栏文档布局；中屏隐藏右侧目录并提供移动目录；≤920px 卡片详情单列；≤760px 卡片自动堆叠，侧栏变横向主题导航；已用 1610 / 1440 / 768 / 390 / 320 像素宽度验证无横向溢出。
+- 响应式：桌面三栏文档布局；中屏隐藏右侧目录并提供移动目录；≤920px 卡片详情单列；≤760px 卡片自动堆叠，侧栏变横向主题导航。手册表格在窄屏内横向滚动，对战页的高度层网格与弹窗在 390 / 320 像素宽度下无页面横向溢出。
 
 ## 本地打开与预览
 
@@ -103,6 +115,21 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 
 > 本机若 `python` 不在 PATH，可使用 DSH 自带 Python：`C:\Users\Wang Sihan\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`。\
 > `python tools/build.py` 生成的 HTML 使用 UTF-8 与 LF 换行；构建脚本只依赖 Python 标准库，不读取网络。
+
+## 《打拳》本地人机对战
+
+- 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册与 40 条 FAQ）与 [人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)。
+- 本地玩法：1 名人类玩家 + 1～6 个机器人（默认 3）；1 个机器人是双人模式，2 个以上是多人模式。简单 / 普通 / 困难三档，默认普通。
+- 结构：`assets/games/punch/rules.js` 是纯规则引擎（无 DOM、可在 Node `require`）；`ai.js` 是机器人（猜拳层只做均匀随机，行动层只用公开状态和合法动作）；`controller.js` 是阶段机（猜拳、排序、方向、行动、轮末）；`ui.js` 只做 DOM 渲染与按钮交互。对战页由 `games-src/punch/play-body.html` 模板构建。
+- 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。实现口径表来自 `games-src/punch/rule-notes.json`，独立的待确认清单见 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md)。
+- 设置：机器人数量、难度与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中，刷新重新开始；不联网、无账号、排行或后端。
+- 机器人只有公开信息与独立随机数；人类每次出拳后才会合并机器人已提前生成的手势。机器人行动默认约 0.9 秒，加速约 0.26 秒，重开 / 结束时会取消待执行计时器。
+- 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页目前采用默认配置。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
+
+```powershell
+node tests/punch.test.cjs
+python tests/test_site.py
+```
 
 ## 维护说明
 
@@ -217,6 +244,7 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 | `notes` | 笔记条目字符串数组（至少一条） |
 | `externalUrl` | 可留空 `""`，或完整 `https://...` 外链；有外链时卡片和详情页同时出现“打开外链”，静态详情页仍然保留 |
 | `entryNote` | 详情页“项目入口”的说明文字 |
+| `gameId` | 可选，目前只支持 `"punch"`。带此值的卡片会多出“开始对战”、玩家手册与本机对战页 `games/<slug>/play/`；普通卡片不要填写 |
 
 完成数据修改后，在仓库根目录执行：
 
@@ -230,8 +258,9 @@ python tools/build.py --check
 - 列表页：`games/index.html` 或 `hap-projects/index.html`；
 - 详情页：`games/<卡片slug>/index.html` 或 `hap-projects/<卡片slug>/index.html`；
 - 线上地址：`https://satsuki-nozomu.github.io/satsuki-no-project/games/<卡片slug>/` 或 `.../hap-projects/<卡片slug>/`。
+- `gameId: "punch"` 的卡片还会生成 `games/da-quan/play/index.html`；编辑器中对 `games-src/punch/` 的修改不会直接改写手册，仍由同一个构建脚本嵌入规则页。
 
-**不要直接编辑生成的 `index.html`、`games/index.html`、`hap-projects/index.html` 或 `games|hap-projects/<slug>/index.html`**，下次构建会覆盖。新增、修改、删除卡片都只需要改数据文件后重跑构建。
+**不要直接编辑生成的 `index.html`、`games/index.html`、`hap-projects/index.html`、`games|hap-projects/<slug>/index.html` 或 `games/da-quan/play/index.html`**，下次构建会覆盖。新增、修改、删除普通卡片只需要改数据文件后重跑构建；《打拳》还要改 `games-src/punch/` 与 `assets/games/punch/` 的源文件。
 
 ### 修改“项目介绍”
 
@@ -289,6 +318,7 @@ gh run view --log-failed
 - [ ] `python tools/build.py --check` 通过，且新卡片目录已生成。
 - [ ] 本地双击 `index.html` 能看到正文和壁纸；或 `python tools/preview.py` 在 `/satsuki-no-project/` 路径下可打开栏目与卡片。
 - [ ] 新卡片的 `<栏目slug>/index.html` 列表与 `<栏目slug>/<卡片slug>/index.html` 详情页存在；顶部导航高亮对应栏目。
+- [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，规则页仍包含完整手册（5 张规则表 / 40 条 FAQ / 待确认清单），本机与窄屏对战流程、设置保存正常。
 - [ ] 窄屏（≤760px）卡片自动堆叠、无横向滚动条。
 - [ ] `git status` 已包含数据、生成页与必要的预览图；没有把 `.tools/`、`_site/`、token 加入提交。
 - [ ] `git push origin main` 成功；`gh run watch` 显示部署成功；线上每个栏目 URL 与新增卡片 URL 返回正常。
