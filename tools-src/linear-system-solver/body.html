@@ -29,7 +29,7 @@
                 <select id="ls-n" name="ls-n"></select>
               </label>
               <label class="ls-field ls-field--wide" for="ls-example">
-                <span class="ls-field-label">示例 / 测试用例 <small>来自 C++ 测试文件</small></span>
+                <span class="ls-field-label">示例 / 测试用例 <small>内置 10 组</small></span>
                 <select id="ls-example" name="ls-example"></select>
               </label>
             </div>
@@ -90,7 +90,7 @@
               <p class="section-kicker">STEP BY STEP / 演算过程</p>
               <h2 id="ls-process-title">每一步都看得见</h2>
             </div>
-            <span class="ls-section-note">上一步 · 下一步 · 播放 · 跳到任意步骤</span>
+            <span class="ls-section-note">上一步 · 下一步 · 播放（0.5×–3×） · 跳到任意步骤</span>
           </div>
 
           <div class="ls-stepper" id="ls-stepper">
@@ -111,6 +111,17 @@
               <input type="range" id="ls-step-range" min="1" max="1" value="1" step="1" disabled>
               <span class="ls-range-total" id="ls-step-total"></span>
             </div>
+            <div class="ls-speed-row">
+              <label for="ls-speed">播放速度</label>
+              <select id="ls-speed" name="ls-speed">
+                <option value="0.5">0.5×（慢）</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+                <option value="3">3×（快）</option>
+              </select>
+              <span class="ls-speed-hint" id="ls-speed-hint">当前：每步约 0.9 秒</span>
+            </div>
             <div class="ls-step-view" id="ls-step-view" aria-live="polite">
               <p class="ls-empty">输入矩阵并点击“求解并生成步骤”后，这里会逐步展示主元选择、行变换、回代或迭代。</p>
             </div>
@@ -125,12 +136,12 @@
         <section class="ls-section" id="tests" aria-labelledby="ls-tests-title">
           <div class="ls-section-head">
             <div>
-              <p class="section-kicker">REGRESSION / 回归测试</p>
-              <h2 id="ls-tests-title">重跑 C++ 测试数据</h2>
+              <p class="section-kicker">CHECKS / 内置校验</p>
+              <h2 id="ls-tests-title">内置用例校验</h2>
             </div>
             <span class="ls-section-note">10 组用例 · 20 次算法运行</span>
           </div>
-          <p class="ls-copy">下面的用例从附件的 <code>test_cases.cpp</code> / <code>test_runner.cpp</code> 提取：保留原始 A、b、已知精确解、初值、容差、最大迭代次数、ω 与失败关键词。点击按钮后，页面会现场调用 JavaScript 求解器逐项核验，不会预先写死“通过”。</p>
+          <p class="ls-copy">内置 10 组用例，覆盖成功求解、奇异失败、非对称失败、非法参数与未收敛等情形。点击按钮后，页面会调用本地求解器逐项计算并核验结果，并列出每组用例的预期、实际解与残差。</p>
           <div class="ls-test-actions">
             <button type="button" class="btn btn--primary" id="ls-run-tests">运行测试用例</button>
             <p class="ls-test-summary" id="ls-test-summary" role="status">尚未运行。点击“运行测试用例”逐算法核验 20 次求解。</p>

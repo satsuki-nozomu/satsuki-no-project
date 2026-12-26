@@ -15,6 +15,7 @@
     stepIndex: 0,
     playing: false,
     playTimer: null,
+    speed: 1,
     testReport: null
   };
   var el = {};
@@ -237,6 +238,28 @@
       state.playTimer = null;
     }
     state.playing = false;
+  }
+
+  function playbackTick() {
+    var all = state.trace && state.trace.steps ? state.trace.steps : [];
+    if (!all.length || state.stepIndex >= all.length - 1) { stopPlayback(); renderStepControls(); return; }
+    state.stepIndex++;
+    renderStepControls();
+    renderStep();
+    if (state.stepIndex >= all.length - 1) { stopPlayback(); renderStepControls(); }
+  }
+
+  function schedulePlaybackTimer() {
+    if (state.playTimer !== null) { clearInterval(state.playTimer); state.playTimer = null; }
+    if (!state.playing) return;
+    var delay = Math.max(100, Math.round(900 / state.speed));
+    state.playTimer = setInterval(playbackTick, delay);
+  }
+
+  function updateSpeedHint() {
+    if (!el.speedHint) return;
+    var seconds = 900 / state.speed / 1000;
+    el.speedHint.textContent = '当前：每步约 ' + seconds.toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + ' 秒';
   }
 
   function invalidateTrace() {
@@ -484,7 +507,7 @@
   }
 
   function renderTestReport(report) {
-    var html = '<div class="ls-test-table-wrap ls-table-scroll" tabindex="0" role="region" aria-label="回归测试结果（可横向滚动）">' +
+    var html = '<div class="ls-test-table-wrap ls-table-scroll" tabindex="0" role="region" aria-label="内置校验结果（可横向滚动）">' +
       '<table class="ls-results-table"><thead><tr><th scope="col">用例</th><th scope="col">算法</th><th scope="col">预期结果</th><th scope="col">实际结果</th><th scope="col">残差</th><th scope="col">结果</th></tr></thead><tbody>';
     for (var i = 0; i < report.results.length; i++) {
       var row = report.results[i];
@@ -525,7 +548,7 @@
     }
     el.testSummary.textContent = report.passed + ' / ' + report.total + ' 通过 · ' + report.caseCount + ' 组用例，共 ' +
       report.total + ' 次算法运行（预期成功 ' + successCount + '、预期失败 ' + failureCount + '、预期未收敛 ' + nonConvergedCount + '）。' +
-      (report.allPassed ? '全部符合 C++ 测试预期。' : '仍有 ' + report.failed + ' 项未通过，详见下表。');
+      (report.allPassed ? '全部通过内置校验。' : '仍有 ' + report.failed + ' 项未通过，详见下表。');
     el.testSummary.className = 'ls-test-summary ' + (report.allPassed ? 'is-pass' : 'is-fail');
     el.testResults.innerHTML = renderTestReport(report);
   }
@@ -555,15 +578,7 @@
     state.playing = true;
     renderStepControls();
     renderStep();
-    state.playTimer = setInterval(function () {
-      var all = state.trace && state.trace.steps ? state.trace.steps : [];
-      if (!all.length) { stopPlayback(); renderStepControls(); return; }
-      if (state.stepIndex >= all.length - 1) { stopPlayback(); renderStepControls(); return; }
-      state.stepIndex++;
-      renderStepControls();
-      renderStep();
-      if (state.stepIndex >= all.length - 1) { stopPlayback(); renderStepControls(); }
-    }, 900);
+    schedulePlaybackTimer();
   }
 
   function init() {
@@ -592,6 +607,8 @@
     el.play = $('ls-play');
     el.reset = $('ls-reset');
     el.range = $('ls-step-range');
+    el.speed = $('ls-speed');
+    el.speedHint = $('ls-speed-hint');
     el.testSummary = $('ls-test-summary');
     el.testResults = $('ls-test-results');
     el.runTests = $('ls-run-tests');
@@ -602,6 +619,8 @@
     fillFixedSelects();
     fillCaseSelect();
     updateAlgorithmUi();
+    state.speed = Number(el.speed.value) || 1;
+    updateSpeedHint();
 
     el.form.addEventListener('submit', function (event) { event.preventDefault(); solveCurrent(); });
     el.n.addEventListener('change', function () {
@@ -654,6 +673,11 @@
     el.reset.addEventListener('click', function () { stepTo(0, true); });
     el.play.addEventListener('click', startPlayback);
     el.range.addEventListener('input', function () { stepTo(Number(el.range.value) - 1, true); });
+    el.speed.addEventListener('change', function () {
+      state.speed = Number(el.speed.value) || 1;
+      updateSpeedHint();
+      if (state.playing) schedulePlaybackTimer();
+    });
     el.runTests.addEventListener('click', runTests);
 
     renderStepControls();

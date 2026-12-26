@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f8fc">
-  <meta name="description" content="求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组回归用例。">
+  <meta name="description" content="求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组校验用例。">
   <title>线性方程组求解器｜皐月ノPROJECT</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
   <script>
@@ -81,7 +81,7 @@
     <span class="meta-item">TOOL / 01</span>
   </div>
   <h1>线性方程组求解器</h1>
-  <p class="detail-summary">求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组回归用例。</p>
+  <p class="detail-summary">求解 Ax = b 的本地小工具：支持 8 种直接法与迭代法，逐步回放主元选择、消元、LU 分解、迭代和回代，并内置 10 组校验用例。</p>
   <ul class="tag-list" aria-label="标签"><li>线性代数</li><li>数值计算</li><li>步骤演示</li></ul>
 </header>
 
@@ -110,7 +110,7 @@
                 <select id="ls-n" name="ls-n"></select>
               </label>
               <label class="ls-field ls-field--wide" for="ls-example">
-                <span class="ls-field-label">示例 / 测试用例 <small>来自 C++ 测试文件</small></span>
+                <span class="ls-field-label">示例 / 测试用例 <small>内置 10 组</small></span>
                 <select id="ls-example" name="ls-example"></select>
               </label>
             </div>
@@ -171,7 +171,7 @@
               <p class="section-kicker">STEP BY STEP / 演算过程</p>
               <h2 id="ls-process-title">每一步都看得见</h2>
             </div>
-            <span class="ls-section-note">上一步 · 下一步 · 播放 · 跳到任意步骤</span>
+            <span class="ls-section-note">上一步 · 下一步 · 播放（0.5×–3×） · 跳到任意步骤</span>
           </div>
 
           <div class="ls-stepper" id="ls-stepper">
@@ -192,6 +192,17 @@
               <input type="range" id="ls-step-range" min="1" max="1" value="1" step="1" disabled>
               <span class="ls-range-total" id="ls-step-total"></span>
             </div>
+            <div class="ls-speed-row">
+              <label for="ls-speed">播放速度</label>
+              <select id="ls-speed" name="ls-speed">
+                <option value="0.5">0.5×（慢）</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+                <option value="3">3×（快）</option>
+              </select>
+              <span class="ls-speed-hint" id="ls-speed-hint">当前：每步约 0.9 秒</span>
+            </div>
             <div class="ls-step-view" id="ls-step-view" aria-live="polite">
               <p class="ls-empty">输入矩阵并点击“求解并生成步骤”后，这里会逐步展示主元选择、行变换、回代或迭代。</p>
             </div>
@@ -206,12 +217,12 @@
         <section class="ls-section" id="tests" aria-labelledby="ls-tests-title">
           <div class="ls-section-head">
             <div>
-              <p class="section-kicker">REGRESSION / 回归测试</p>
-              <h2 id="ls-tests-title">重跑 C++ 测试数据</h2>
+              <p class="section-kicker">CHECKS / 内置校验</p>
+              <h2 id="ls-tests-title">内置用例校验</h2>
             </div>
             <span class="ls-section-note">10 组用例 · 20 次算法运行</span>
           </div>
-          <p class="ls-copy">下面的用例从附件的 <code>test_cases.cpp</code> / <code>test_runner.cpp</code> 提取：保留原始 A、b、已知精确解、初值、容差、最大迭代次数、ω 与失败关键词。点击按钮后，页面会现场调用 JavaScript 求解器逐项核验，不会预先写死“通过”。</p>
+          <p class="ls-copy">内置 10 组用例，覆盖成功求解、奇异失败、非对称失败、非法参数与未收敛等情形。点击按钮后，页面会调用本地求解器逐项计算并核验结果，并列出每组用例的预期、实际解与残差。</p>
           <div class="ls-test-actions">
             <button type="button" class="btn btn--primary" id="ls-run-tests">运行测试用例</button>
             <p class="ls-test-summary" id="ls-test-summary" role="status">尚未运行。点击“运行测试用例”逐算法核验 20 次求解。</p>
@@ -223,7 +234,7 @@
 
         <section class="detail-section ls-section" id="notes">
           <h2>使用提示</h2>
-          <ul class="note-list"><li>先调整未知数个数 n（1–8），再填写 A 和 b；切换 n 时会保留已经填好的数字，新增加的格子默认为 0。</li><li>示例下拉内置了从 C++ 测试文件提取的 10 组用例。回归测试会逐算法核验 20 次求解，失败用例也包含在内。</li><li>收敛容差、最大迭代次数、初值 x₀ 只对迭代法生效；SOR / SSOR 另外使用松弛因子 ω。直接法忽略这些迭代参数。</li><li>“播放”会按约 0.9 秒的间隔自动前进；手动点上一步、下一步或拖动滑杆时会暂停播放。</li></ul>
+          <ul class="note-list"><li>先调整未知数个数 n（1–8），再填写 A 和 b；切换 n 时会保留已经填好的数字，新增加的格子默认为 0。</li><li>示例下拉内置 10 组用例。点击“运行测试用例”会逐算法核验 20 次求解，成功、失败与未收敛的情形都包含在内。</li><li>收敛容差、最大迭代次数、初值 x₀ 只对迭代法生效；SOR / SSOR 另外使用松弛因子 ω。直接法忽略这些迭代参数。</li><li>“播放”可以按 0.5×–3× 的速度自动前进；手动点上一步、下一步或拖动滑杆时会暂停播放。</li></ul>
         </section>
 
         <div class="ls-return"><a class="btn btn--secondary" href="../"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg> 返回小工具</a></div>
@@ -247,7 +258,7 @@
 <section class="toc-card panel" aria-labelledby="ls-toc-title">
   <p class="toc-eyebrow">ON THIS PAGE</p>
   <h2 class="toc-title" id="ls-toc-title">本页目录</h2>
-  <nav aria-label="本页目录"><ul class="toc-nav"><li><a class="toc-link is-active" data-spy-link href="#about">关于工具</a></li><li><a class="toc-link" data-spy-link href="#solver">输入与算法</a></li><li><a class="toc-link" data-spy-link href="#process">求解过程</a></li><li><a class="toc-link" data-spy-link href="#tests">回归测试</a></li><li><a class="toc-link" data-spy-link href="#notes">使用提示</a></li></ul></nav>
+  <nav aria-label="本页目录"><ul class="toc-nav"><li><a class="toc-link is-active" data-spy-link href="#about">关于工具</a></li><li><a class="toc-link" data-spy-link href="#solver">输入与算法</a></li><li><a class="toc-link" data-spy-link href="#process">求解过程</a></li><li><a class="toc-link" data-spy-link href="#tests">内置校验</a></li><li><a class="toc-link" data-spy-link href="#notes">使用提示</a></li></ul></nav>
 </section>
 
       </aside>

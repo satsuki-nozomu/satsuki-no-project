@@ -1,10 +1,10 @@
 /*
- * 线性方程组求解器 — 从附件测试文件提取的 10 组测试数据。
+ * 线性方程组求解器 — 10 组内置测试数据。
  *
- * 来源：test_cases.cpp（10 组 solve 断言）与 test_runner.cpp / out.txt（同一批数据的报告）。
- * 保留原始 A、b、已知精确解、x0、tol、maxIter、omega，以及逐算法的容差与预期失败关键词。
+ * 覆盖直接法、迭代法、参数失败与不收敛情形；保留原始 A、b、已知精确解、
+ * x0、tol、maxIter、omega，以及逐算法的容差与失败关键词。
  *
- * 运行结果不是写死的：页面和 Node 测试都会用 linear-solver.js 重新求解并逐项核验。
+ * 页面和 Node 测试都会用 linear-solver.js 重新求解并逐项核验。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

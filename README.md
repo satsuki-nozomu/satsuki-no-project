@@ -88,6 +88,7 @@ satsuki_no_project/
 - 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**站点文案、图形、样式和代码均为本站原创**，真实项目《みゃー姉》的信息按其公开仓库的 README 与发行说明整理，没有复制参考站的文案、题目、项目名或素材。
 - 全站无搜索框、无搜索逻辑、无 React/Vue/Next、无 npm/Node 构建链、无外部 CDN、无外部字体或图标库、无统计/追踪脚本。
 - 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》对战与《线性方程组求解器》的本地计算外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。两者都是本地原生 JavaScript，不联网；关闭 JavaScript 仍能读静态介绍，对战页会提示需要启用 JavaScript，求解器无法计算与展示步骤。
+- **公开页面只呈现成品说明**：任何会渲染到网站上的文案（`data/*.js`、页面模板、交互 JS 中的状态与无障碍文案）不得写“开发中/交付中”、附件或内部测试文件来源、“写死/回归测试”、待确认问题、内部实现口径等。来源分析、维护约定和测试说明只留在 `README.md`、`AGENTS.md`、`docs/` 与 `tests/`。发布前用 `tests/test_site.py` 的公开文案检查扫描生成 HTML。
 - 栏目地址为 `/<栏目slug>/`，卡片地址为 `/<栏目slug>/<卡片slug>/`，全部是真实目录中的 `index.html`，不使用 History API，也没有服务端路由。
 - 内部链接、样式、脚本和壁纸全部使用相对路径；`data/site.js` 中仍保留固定配置 `basePath: "/satsuki-no-project"`，用于静态 404 页与本地预览。没有在内部链接里硬编码 GitHub 用户名或完整域名。
 - 全站固定壁纸在 `assets/css/style.css` 中通过 `url("../bg.jpg")` 引用：`background-size: cover; background-position: center; background-attachment: fixed;`；窄屏（≤760px）下改为 `scroll` 以照顾移动端合成性能。
@@ -142,7 +143,7 @@ python tests/test_site.py
 ## 小工具：《线性方程组求解器》
 
 - 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/tools/linear-system-solver/>。栏目页在 <https://satsuki-nozomu.github.io/satsuki-no-project/tools/>。
-- 功能：支持 n = 1–8 的 Ax = b，表格输入 A、b；选择 8 种算法中的一种，显示当前解向量、绝对/相对残差并代回验证；步骤可上一步、下一步、播放、暂停、重置，也可用滑杆跳到任意一步。移动端的矩阵和测试表在容器内横向滚动。
+- 功能：支持 n = 1–8 的 Ax = b，表格输入 A、b；选择 8 种算法中的一种，显示当前解向量、绝对/相对残差并代回验证；步骤可上一步、下一步、播放、暂停、重置，也可用滑杆跳到任意一步；播放速度可在 0.5×–3× 之间调整。移动端的矩阵和测试表在容器内横向滚动。
 - 算法（全部来自附件 `linear_solvers.cpp` 并以原生 JS 移植，不调用 C++）：列主元高斯消元、Doolittle LU（列主元）、Cholesky、Thomas（追赶法）、Jacobi、Gauss-Seidel、SOR、SSOR。没有实现附件之外的 Cramer 规则或 Gauss-Jordan，算法名称与 C++ 源码一一对应。
 - 参数：小数显示精度（2–12 位）、主元容差倍率 k（默认 100，公式 `k × ε × n × max|aᵢⱼ|`）、迭代法的收敛容差 tol、最大迭代次数 maxIter（1–10000）、初值 x₀；SOR/SSOR 额外使用松弛因子 ω（0 < ω < 2）。直接法忽略 x₀ / tol / maxIter / ω。
 - 步骤轨迹：高斯类展示选主元、行交换、消元乘子、回代；LU 展示紧凑工作矩阵、L/U 形成、前代与回代；Cholesky 展示 L 的逐项构造与两次回代；Thomas 展示追赶表、前向消元与反向回代；四种迭代法展示每次迭代的 x 向量、本次更新误差、绝对/相对残差与收敛判据。相邻步骤中变化的元素、选中的列、主元及操作行会高亮，公式区给出必要的乘子、主元或更新式。

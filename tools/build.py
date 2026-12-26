@@ -778,7 +778,7 @@ def render_linear_solver_page(
         ("about", "关于工具"),
         ("solver", "输入与算法"),
         ("process", "求解过程"),
-        ("tests", "回归测试"),
+        ("tests", "内置校验"),
         ("notes", card["notesTitle"]),
     ]
     toc_links = []

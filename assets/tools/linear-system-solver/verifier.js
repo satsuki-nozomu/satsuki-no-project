@@ -1,6 +1,6 @@
 /*
- * 线性方程组求解器 — 附件的 10 组测试用例 / 20 次算法运行的浏览器端核验器。
- * 所有结果都由 linear-solver.js 现场计算，不使用写死的“通过”结果。
+ * 线性方程组求解器 — 10 组测试用例 / 20 次算法运行的浏览器端核验器。
+ * 所有结果都由 linear-solver.js 现场计算。
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {

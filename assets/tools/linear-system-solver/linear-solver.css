@@ -489,6 +489,46 @@
   white-space: nowrap;
 }
 
+.ls-speed-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 0.71rem;
+  line-height: 1.6;
+}
+
+.ls-speed-row label {
+  color: var(--ink-soft);
+  font-weight: 650;
+}
+
+.ls-speed-row select {
+  height: 32px;
+  padding: 3px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--panel-strong);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.ls-speed-row select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ls-speed-hint {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.69rem;
+  text-align: right;
+}
+
 .ls-step-view {
   margin-top: 12px;
   min-width: 0;

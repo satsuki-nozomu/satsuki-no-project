@@ -1,11 +1,11 @@
 /*
  * 线性方程组求解器 — 纯 JavaScript 算法核心（无 DOM）
  *
- * 由附件 linear_solvers.cpp 移植，保留其中 8 个求解器：
+ * 支持以下 8 个求解器：
  *   列主元高斯消元、Doolittle LU（列主元）、Cholesky、Thomas（追赶法）、
  *   Jacobi、Gauss-Seidel、SOR、SSOR。
  *
- * 数值口径与 C++ 一致：JS Number（IEEE-754 双精度）；
+ * 数值口径：JS Number（IEEE-754 双精度）；
  * 残差使用 ||b-A*x||_2，相对残差分母为 max(||b||_2, 1e-15)。
  * 每一步计算会同时生成 trace step，供页面逐步回放。
  */

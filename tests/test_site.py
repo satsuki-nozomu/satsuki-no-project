@@ -174,6 +174,7 @@ class LinearSolverSiteTests(unittest.TestCase):
             "ls-play",
             "ls-reset",
             "ls-step-range",
+            "ls-speed",
             "ls-result",
             "ls-run-tests",
             "ls-test-results",
@@ -193,12 +194,27 @@ class LinearSolverSiteTests(unittest.TestCase):
             "播放",
             "重置",
             "跳到某一步",
+            "播放速度",
             "最终结果与验证",
             "运行测试用例",
             "10 组用例 · 20 次算法运行",
         ):
             self.assertIn(phrase, self.tool, phrase)
         self.assertNotIn("{{", self.tool)
+
+    def test_public_pages_do_not_expose_development_handoff_copy(self) -> None:
+        forbidden = (
+            "附件", "test_cases.cpp", "test_runner.cpp", "out.txt", "run.txt",
+            "写死", "回归测试", "回归用例", "交付", "开发中", "待确认", "占位",
+            "TODO", "实现口径", "C++ 测试", "测试数据",
+        )
+        for rel, html in self.outputs.items():
+            for phrase in forbidden:
+                self.assertNotIn(phrase, html, f"{rel} 含有不应公开的说明：{phrase}")
+        for asset in ("ui.js", "linear-solver.js", "cases.js", "verifier.js"):
+            text = (ROOT / "assets" / "tools" / "linear-system-solver" / asset).read_text(encoding="utf-8")
+            for phrase in ("附件", "test_cases.cpp", "test_runner.cpp", "写死", "回归测试"):
+                self.assertNotIn(phrase, text, f"{asset} 不应包含公开源码里的内部说明：{phrase}")
 
     def test_tool_assets_are_local_and_exist(self) -> None:
         for asset in (
@@ -230,7 +246,7 @@ class LinearSolverSiteTests(unittest.TestCase):
 
     def test_solver_data_and_docs_record_attachment_structure(self) -> None:
         cases_js = (ROOT / "assets" / "tools" / "linear-system-solver" / "cases.js").read_text(encoding="utf-8")
-        self.assertIn("10 组测试数据", cases_js)
+        self.assertIn("10 组内置测试数据", cases_js)
         self.assertEqual(cases_js.count("id: '10b-gauss-seidel'"), 1)
         self.assertIn("SOR（omega = 0.0）", cases_js)
         self.assertIn("expected: '未收敛", cases_js)
