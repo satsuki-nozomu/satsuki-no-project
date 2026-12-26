@@ -27,6 +27,7 @@
 - 顶栏登记：`data/site.js` → `nav` 数组（slug、label、type、icon、code、palette、description、dataFile、dataGlobal）。
 - 文档式介绍：`data/intro.js`（`sidebar` / `toc` 的 `#锚点` 对应 `welcome` 或 `sections[].id`；`kind: "directory"` 自动列出卡片栏目）。
 - 卡片数据：`data/games.js`、`data/hap-projects.js` 的 `cards`；字段表见 README。
+- **`hap项目` 的准确含义**：用户制作的 HarmonyOS 系统安装包（HAP），不是网页小实验。当前只收录 `ebookreader`（みゃー姉 — 本地电子书阅读器）这一个真实项目，外链固定为 <https://github.com/satsuki-nozomu/ebookreader>，卡片地址为 `hap-projects/ebookreader/`。除非用户明确要求增加新的真实 HAP 项目，否则不要往这个栏目补占位条目；`小游戏` 仍是 3 张原创占位卡片。
 - 构建：`python tools/build.py`；同步检查：`python tools/build.py --check`；干净上线目录：`python tools/build.py --output _site`。
 - 预览：直接双击 `index.html`，或 `python tools/preview.py` → <http://127.0.0.1:8000/satsuki-no-project/>。
 - 输出：`index.html`、`project-intro/index.html`、`games/index.html`、`games/<slug>/index.html`、`hap-projects/index.html`、`hap-projects/<slug>/index.html`、`404.html`、`.nojekyll`、`.build-manifest.json`。

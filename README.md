@@ -18,7 +18,9 @@
 | 小游戏 | `games` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/games/> |
 | hap项目 | `hap-projects` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/> |
 
-根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前 6 张卡片均为原创占位内容，可逐步替换成真实项目。
+根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 4 张卡片：`hap项目` 收录 1 个真实的 HarmonyOS 安装包项目，`小游戏` 保留 3 张原创占位卡片。
+
+> **hap项目 = HarmonyOS 系统安装包（HAP）。** 当前只有一个真实项目：[みゃー姉 — 本地电子书阅读器](https://github.com/satsuki-nozomu/ebookreader)，其 HAP 位于仓库 `dist/ebookreader-entry-default-unsigned.hap`；该包尚未签名，安装前请按仓库 README 完成签名。
 
 ### 当前卡片路径
 
@@ -27,9 +29,7 @@
 | 小游戏 | `slate-solitaire` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/slate-solitaire/> |
 | 小游戏 | `lamp-path` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/lamp-path/> |
 | 小游戏 | `night-train-notes` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/night-train-notes/> |
-| hap项目 | `winter-window` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/winter-window/> |
-| hap项目 | `pocket-timetable` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/pocket-timetable/> |
-| hap项目 | `bookmark-annex` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/bookmark-annex/> |
+| hap项目 | `ebookreader` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/ebookreader/> |
 
 ## 目录结构
 
@@ -66,7 +66,7 @@ satsuki_no_project/
 
 ## 设计与技术
 
-- 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**文案、卡片数据、图形、样式和代码均为本站原创**，没有复制参考站的文案、题目、项目名或素材。
+- 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**站点文案、图形、样式和代码均为本站原创**，真实项目《みゃー姉》的信息按其公开仓库的 README 与发行说明整理，没有复制参考站的文案、题目、项目名或素材。
 - 全站无搜索框、无搜索逻辑、无 React/Vue/Next、无 npm/Node 构建链、无外部 CDN、无外部字体或图标库、无统计/追踪脚本。
 - 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。关闭 JavaScript 仍可浏览和跳转。
 - 栏目地址为 `/<栏目slug>/`，卡片地址为 `/<栏目slug>/<卡片slug>/`，全部是真实目录中的 `index.html`，不使用 History API，也没有服务端路由。
