@@ -278,7 +278,9 @@ gh run view --log-failed
 
 - 当前环境原本没有全局 `git` / `gh`，已在仓库的 `.tools/` 下准备了便携 [Git](.tools/git/cmd/git.exe) 与 [GitHub CLI](.tools/gh/bin/gh.exe)，它们被 `.gitignore` 排除，不属于站点内容。
 - 当前工作副本的远端为 `origin` → <https://github.com/satsuki-nozomu/satsuki-no-project.git>，分支 `main`；Git 的用户名/邮箱设置在本仓库的本地配置中。
+- 本机 Git 已通过 `.git/config` 使用系统代理 `http://127.0.0.1:7897`，GitHub CLI 的配置在 `.tools/gh-config/`（手动执行 `gh` 时可用 `$env:GH_CONFIG_DIR='D:\work\satsuki_no_project\.tools\gh-config'` 指向它；Git 的本地 credential helper 已内置该变量）。若之后本机代理端口变化，运行 `git config --local http.proxy http://127.0.0.1:<端口>` 调整。不要把这些本机配置或工具目录提交进仓库。
 - 部署前先运行 `gh auth status`。若显示已登录，继续按上文构建、推送、触发 Pages；若未登录，按顺序尝试：`gh auth login --web --git-protocol https` 完成浏览器设备授权；或在安全环境提供仅对该仓库有 `Contents: Read and write`、`Pages: Read and write`（以及创建仓库/工作流所需权限）的 fine-grained PAT，用 `gh auth login --with-token` 输入。
+- 推送包含 `.github/workflows/` 的改动需要 `workflow` 权限；若重新授权后推送被拒绝，可运行 `gh auth refresh --hostname github.com --scopes workflow`，由用户完成浏览器确认后再推送。
 - **不要把 token 写进任何仓库文件、提交信息、HTML、提示词或本维护文档；不要向任何人或工具索要 GitHub 密码。** 发现误提交的凭据要立即在 GitHub 撤销并清理历史。
 - 新的普通终端如找不到命令，可临时把 `D:\work\satsuki_no_project\.tools\git\cmd` 与 `.tools\gh\bin` 加入 PATH，或使用上文的绝对路径；在新机器上重新克隆时，安装 Git、GitHub CLI 与 Python 3 即可复现。
 

@@ -62,8 +62,10 @@
 - Git：`D:\work\satsuki_no_project\.tools\git\cmd\git.exe`（2.56.1）
 - GitHub CLI：`D:\work\satsuki_no_project\.tools\gh\bin\gh.exe`（2.108.0）
 - Python（DSH 自带，本次构建使用）：`C:\Users\Wang Sihan\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
+- Git 在本机通过本地 `.git/config` 的 `http.proxy=http://127.0.0.1:7897` 走系统代理；手动运行 `gh` 前请设置 `$env:GH_CONFIG_DIR='D:\work\satsuki_no_project\.tools\gh-config'`，Git 的本地 credential helper 已内置该变量并调用 `.tools\gh\bin\gh.exe`。代理端口若变化，用 `git config --local http.proxy http://127.0.0.1:<端口>` 调整。这些配置不应提交。
 - `.tools/` 不进 Git；新环境重新安装上述工具、克隆仓库即可。远程 URL 固定，仓库本地 git 身份只配置在 `.git/config`。
 - 先看 `gh auth status` 是否已登录；不要把 token 打印到输出或写进文件。若登录失效，请用户完成 `gh auth login --web --git-protocol https` 设备授权，或安全地提供仅限 `satsuki-no-project` 所需权限的 fine-grained PAT（`gh auth login --with-token`，不要贴在仓库文件中）。
+- 推送 `.github/workflows/` 的改动需要 `workflow` scope；若授权范围变化导致被拒绝，使用 `gh auth refresh --hostname github.com --scopes workflow` 并在浏览器由用户确认，再重试 `git push`。
 
 ## 常见改动
 
