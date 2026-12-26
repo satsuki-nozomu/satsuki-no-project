@@ -1,0 +1,8 @@
+# Local QA tools and caches — never part of the published site
+.tools/
+.qa/
+_site/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

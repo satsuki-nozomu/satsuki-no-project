@@ -1,0 +1,97 @@
+# AGENTS.md — 皐月ノPROJECT 后续维护约定
+
+本文件面向后续接手这个仓库的 Agent。开始工作前，请同时阅读 [README.md](README.md) 的“维护说明”和 [UPDATE_PROMPT_TEMPLATE.md](UPDATE_PROMPT_TEMPLATE.md)。
+
+## 一句话定位
+
+这是一个公开的纯静态 GitHub Pages 站点，网站名固定 **皐月ノPROJECT**，用户 `satsuki-nozomu`，仓库 `satsuki-no-project`，线上根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/>。保留本地完整 Git 工作副本，后续更新通过增量提交、推送 `main`、由 GitHub Actions 构建并部署。
+
+## 不可破坏的约束
+
+1. **纯静态**：运行时只用 HTML、CSS、原生 JavaScript；不要引入 React/Vue/Next、npm/Node 构建链、外部 CDN、外部字体、图标库或追踪脚本。构建/预览工具只用 Python 标准库。
+2. **不要实现搜索**：全站没有搜索框、搜索按钮或搜索逻辑；不要“顺手”添加。
+3. **路径固定**：
+   - 栏目：`/<栏目slug>/`，当前 `project-intro`、`games`、`hap-projects`；
+   - 卡片：`/<栏目slug>/<卡片slug>/`，当前见 README；
+   - slug 只使用小写英文、数字、连字符（`^[a-z0-9]+(?:-[a-z0-9]+)*$`），不使用中文、空格或特殊字符。
+4. **真实静态目录**：栏目与卡片详情必须是实际目录中的 `index.html`，不依赖服务端路由，不使用 History API，刷新和书签直达都必须正常。根 `index.html` 直接显示“项目介绍”。
+5. **链接相对化**：站内导航、资源、目录卡片、详情页跳转使用相对路径；`data/site.js` 保留 `basePath: "/satsuki-no-project"`，只用于 404 与预览。不要在内部链接硬编码用户名/域名。本地 `file://` 双击和 Pages 子路径都必须可打开。
+6. **单一内容源**：内容在 `data/site.js`、`data/intro.js`、`data/games.js`、`data/hap-projects.js`；生成的 `*.html` 不要直接编辑。每次改数据后运行 `python tools/build.py`，并把生成的 HTML 一起提交，保持仓库根目录可直接双击。
+7. **素材与背景**：壁纸固定在 `assets/bg.jpg`（由用户在本次任务提供），全站通过 `assets/css/style.css` 的 `body` 相对 URL `../bg.jpg` 使用；保留 `background-size: cover; background-position: center; background-attachment: fixed`，窄屏（≤760px）已切为 `scroll`。白色/深色蒙板 `body::before` 必须保持 `fixed; inset: 0; z-index: 0; pointer-events: none;`，内容层高于它。主题默认浅色。
+8. **禁止搬运参考站内容**：只参考了 OI Wiki 的文档分栏与 Whale's Garden 的卡片目录形式；不要复制这两站的文案、题目、项目名、图片或素材。所有新增文案应原创，或明确标注为占位/已授权转载。
+9. **凭据安全**：永远不要把 PAT、OAuth token、密码写入仓库文件、提交信息、聊天提示词或日志。不要索要 GitHub 密码。若必须认证，先查 `gh auth status`；未登录时引导用户用浏览器设备授权，或在安全环境用仅限本仓库所需权限的 fine-grained PAT。不要复用或打印无关凭据。
+10. **固定元信息**：网站名 `皐月ノPROJECT`；GitHub 用户名 `satsuki-nozomu`；仓库 `satsuki-no-project`，**public**；默认分支 `main`；远程 `origin` = <https://github.com/satsuki-nozomu/satsuki-no-project.git>；本地工作目录 `D:\work\satsuki_no_project`。
+
+## 当前结构速查
+
+- 顶栏登记：`data/site.js` → `nav` 数组（slug、label、type、icon、code、palette、description、dataFile、dataGlobal）。
+- 文档式介绍：`data/intro.js`（`sidebar` / `toc` 的 `#锚点` 对应 `welcome` 或 `sections[].id`；`kind: "directory"` 自动列出卡片栏目）。
+- 卡片数据：`data/games.js`、`data/hap-projects.js` 的 `cards`；字段表见 README。
+- 构建：`python tools/build.py`；同步检查：`python tools/build.py --check`；干净上线目录：`python tools/build.py --output _site`。
+- 预览：直接双击 `index.html`，或 `python tools/preview.py` → <http://127.0.0.1:8000/satsuki-no-project/>。
+- 输出：`index.html`、`project-intro/index.html`、`games/index.html`、`games/<slug>/index.html`、`hap-projects/index.html`、`hap-projects/<slug>/index.html`、`404.html`、`.nojekyll`、`.build-manifest.json`。
+- 全部生成 HTML 开头有“由 tools/build.py 生成，不要直接编辑”的注释，`.build-manifest.json` 记录上次生成的文件集合，构建时安全清理过期生成页。
+- 部署：`.github/workflows/pages.yml`，`push main` 或 `workflow_dispatch`；Source 必须为 GitHub Actions；发布目录为 CI 临时产物 `_site/`。工作流先在 runner 上重建 `_site`，所以只改数据并推送也能上线，但本地工作副本仍需运行构建后提交，保持可双击和 `--check` 通过。
+
+## 标准更新流程
+
+1. 先运行 `git status --short`、`git branch --show-current`，确认在 `main`、工作区干净或只含本次改动；不要把用户未提交的无关改动混进提交。
+2. 读相关数据文件后再改。新增卡片只改对应 `data/*.js` 的 `cards` 数组；之后运行 `python tools/build.py`，它同时校验数据与同步生成页。
+3. 运行 `python tools/build.py --check`。检查生成的列表页、详情页和关键文案；可双击 `index.html` 或起 `python tools/preview.py`。
+4. 随后提交并推送：
+   ```powershell
+   git status --short
+   git diff --stat
+   git add -A
+   git commit -m "content: add <card-slug> card"
+   git push origin main
+   ```
+   注意只 add 本次相关文件，避免把 `.tools/`、`_site/`、`.qa/`、临时文件提交。
+5. 确认 Pages 运行结果：
+   ```powershell
+   gh run list --workflow pages.yml --limit 5
+   gh run watch
+   ```
+   可查看部署返回的 origins/URL；若失败用 `gh run view --log-failed` 定位。必要时 `gh workflow run pages.yml` 手动重跑。
+6. 用 HTTP 请求检查根路径、每个顶栏栏目 URL、新增卡片 URL 与 `assets/bg.jpg` 返回 200，并确认新标题出现在线上 HTML 中。不要只以 `git push` 成功代替线上验证。
+
+## 本机工具
+
+在这个 Windows 工作副本中，系统 PATH 原本没有全局 git/gh，便携工具放在被忽略的 `.tools/`：
+
+- Git：`D:\work\satsuki_no_project\.tools\git\cmd\git.exe`（2.56.1）
+- GitHub CLI：`D:\work\satsuki_no_project\.tools\gh\bin\gh.exe`（2.108.0）
+- Python（DSH 自带，本次构建使用）：`C:\Users\Wang Sihan\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
+- `.tools/` 不进 Git；新环境重新安装上述工具、克隆仓库即可。远程 URL 固定，仓库本地 git 身份只配置在 `.git/config`。
+- 先看 `gh auth status` 是否已登录；不要把 token 打印到输出或写进文件。若登录失效，请用户完成 `gh auth login --web --git-protocol https` 设备授权，或安全地提供仅限 `satsuki-no-project` 所需权限的 fine-grained PAT（`gh auth login --with-token`，不要贴在仓库文件中）。
+
+## 常见改动
+
+### 新增卡片
+
+1. 选择栏目：小游戏 → `data/games.js`；hap项目 → `data/hap-projects.js`。
+2. 在 `cards` 末尾加对象：`slug`（唯一、合法）、`title`、`status`（只能是 `已完成` / `进行中` / `转载`）、`year`（四位字符串）、`summary`（一两句）、`tags`、`body`（段落数组）、`notesTitle`、`notes`、`entryNote`、可选 `palette` 与 `externalUrl`。模板见 README。
+3. 若 `externalUrl` 有值，卡片和详情页会出现外部按钮；**仍保留**静态详情页，不要把详情页改成跳转页。
+4. `python tools/build.py` → `--check` → 验证列表与详情 → 提交推送 → 等 Actions → 检查线上 URL。完整 slug 地址为 `https://satsuki-nozomu.github.io/satsuki-no-project/<栏目slug>/<卡片slug>/`。
+
+### 新增顶栏栏目
+
+1. 在 `data/site.js` 的 `nav` 添加登记；`type: "cards"` 需要 `palette`（`sky|amber|pine`）、`code`、`dataFile`、`dataGlobal`。
+2. 新建对应 `data/<name>.js`，使用 `window.<dataGlobal> = { eyebrow, headline, intro, note, cards: [...] };` 的 JSON 数据格式。`dataFile` 与 `dataGlobal` 必须匹配。
+3. 构建后会自动生成 `<slug>/index.html` 与 `<slug>/<card-slug>/index.html`，并自动进入顶栏、菜单、项目介绍目录和统计。
+4. `type: "intro"` 目前只能有一个（`project-intro`）；如果要添加另一种页面类型，先扩展 `tools/build.py` 并同步更新 README/AGENTS。
+5. 标准流程验证并推送；最终栏目地址 `<pages>/satsuki-no-project/<新slug>/`。
+
+### 修改项目介绍 / 背景 / 样式
+
+- 介绍正文、侧栏、TOC、F.A.Q. 都改 `data/intro.js`；锚点必须一致。
+- 换壁纸：覆盖 `assets/bg.jpg`，不要改 HTML。可读性不够就调 `assets/css/style.css` 顶部的 `--scrim`（浅色 0.60–0.82，较花的新图建议 0.78–0.82）；不要移除固定蒙板或 `body` 的壁纸相关属性。
+- 视觉样式集中在 `assets/css/style.css`；交互只在 `assets/js/site.js`。不要在此加入搜索。
+- 改完都要重新 `python tools/build.py`（至少检查 `--check`）并推送。
+
+## 完成标准（给后续 Agent）
+
+- 数据、生成页、提交与远端 `main` 一致；工作区干净。
+- 本地 `python tools/build.py --check` 通过，`index.html` 与相应详情文件存在。
+- 线上 Actions 部署成功，根地址、3 个栏目 URL、本次新增的卡片 URL 返回 200 且包含预期内容。
+- 最终答复列出站点/栏目链接、本次变更、验证结果；如果认证或 GitHub 权限受阻，明确说明卡在哪一步，引导用户完成浏览器授权或提供仅限仓库的 fine-grained PAT，**不要索要密码或写入 token**。
