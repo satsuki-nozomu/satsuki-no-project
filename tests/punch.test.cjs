@@ -88,6 +88,9 @@ test('createGame: defaults, mode selection and validation', () => {
   assert.equal(s.config.board.cols, 3);
   assert.equal(s.config.board.rows, 3);
   assert.equal(s.config.board.maxHeight, 6);
+  assert.equal(s.config.hardMode, false);
+  assert.deepEqual(s.roundEliminationOrder, []);
+  assert.equal(Rules.createGame({ botCount: 2, config: { hardMode: true } }).config.hardMode, true);
   assert.ok(s.players.every((p) => p.level === 1 && p.alive && p.height === 0 && p.equipped === null));
   assert.equal(new Set(s.players.map((p) => `${p.x},${p.y}`)).size, 4);
   assert.equal(Rules.createGame({ botCount: 1 }).mode, 'duel');
@@ -340,10 +343,11 @@ test('gatling and tank ignore range/height; baton charge is persistent and death
   assert.equal(get(bout, 'p1').alive, false);
 });
 
-test('plane: load anywhere; death only above on same horizontal position; ascent rules are configurable', () => {
+test('plane: load only on the ground; death only above on same horizontal position; ascent rules are configurable', () => {
   const s = makeDuel({ p0Level: 8 });
   setPlayer(s, 'p0', { x: 1, y: 1, height: 0 }); setPlayer(s, 'p1', { x: 1, y: 1, height: 0 });
   let st = solo(s);
+  assert.equal(matching(st, 'plane-load').length, 1, 'an unloaded plane may reload on the ground');
   st = doAction(st, 'plane-load').state;
   st = nextSolo(st);
   assert.equal(matching(st, 'plane-kill').length, 0, 'must be strictly above target');
@@ -353,7 +357,10 @@ test('plane: load anywhere; death only above on same horizontal position; ascent
   const s2 = makeDuel({ p0Level: 8 });
   setPlayer(s2, 'p0', { x: 1, y: 1, height: 2 }); setPlayer(s2, 'p1', { x: 0, y: 0, height: 0 });
   const st2 = solo(s2);
+  assert.equal(matching(st2, 'plane-load').length, 0, 'an unloaded plane cannot reload away from the ground');
   assert.equal(matching(st2, 'ascend').length, 1, 'at H2 of 6 an ascent is legal');
+  setPlayer(s2, 'p0', { height: 0 });
+  assert.equal(matching(solo(s2), 'plane-load').length, 1, 'returning to H0 makes reloading legal again');
   let top = makeDuel({ p0Level: 8 });
   setPlayer(top, 'p0', { x: 1, y: 1, height: 6 }); setPlayer(top, 'p1', { x: 0, y: 0, height: 0 });
   assert.equal(matching(solo(top), 'ascend').length, 0, 'cannot ascend past maxHeight');
@@ -576,6 +583,85 @@ test('gold victory timing/purity switches; multiplayer upgrades and round reset'
   assert.deepEqual(next.players.map((p) => `${p.x},${p.y}`), ['1,1', '0,0', '2,2']);
   assert.equal(get(next, 'p0').eliminationsRound, 0);
   assert.equal(get(next, 'p1').eliminationsTotal, 1);
+});
+
+test('hard mode: non-winning gold players drop by the number of players eliminated after them, floor at black hole', () => {
+  function putEveryoneTogether(state) {
+    for (const p of state.players) {
+      p.x = 1; p.y = 1; p.height = 0; p.fistState = 'dazed';
+    }
+  }
+  function killWithFist(state, actorId, targetId) {
+    const action = Rules.generateLegalActions(state, actorId).find((a) => a.type === 'fist-kill' && a.targetId === targetId);
+    assert.ok(action, `expected ${actorId} to be able to kill ${targetId}`);
+    return Rules.applyAction(state, action).state;
+  }
+  function chainRound(botCount, hardMode, goldLevel) {
+    const s = Rules.createGame({ botCount, config: { hardMode } });
+    putEveryoneTogether(s);
+    setPlayer(s, 'p0', { level: goldLevel });
+    const botWinners = s.players.slice(1).map((p) => p.id);
+    let st = commit(s, botWinners, botWinners, 'forward');
+    let previous = 'p0';
+    for (const actorId of botWinners) {
+      st = killWithFist(st, actorId, previous);
+      previous = actorId;
+    }
+    return st;
+  }
+
+  const four = chainRound(3, true, 12);
+  assert.deepEqual(four.roundEliminationOrder, ['p0', 'p1', 'p2']);
+  assert.equal(get(four, 'p0').level, 10, '12 - two players eliminated after p0 = 10');
+  assert.deepEqual(four.roundSummary.demotions, [{
+    playerId: 'p0', name: '你', from: 12, to: 10, drop: 2, eliminatedAfter: 2, floorReached: false
+  }]);
+  assert.equal(four.roundSummary.hardMode, true);
+  const next = Rules.beginNextRound(four);
+  assert.deepEqual(next.roundEliminationOrder, []);
+  assert.equal(get(next, 'p0').level, 10);
+
+  const six = chainRound(5, true, 12);
+  assert.equal(six.roundEliminationOrder.length, 5);
+  assert.equal(get(six, 'p0').level, 9, 'four players after p0: 12 - min(3,4) = 9, the black hole floor');
+  assert.equal(six.roundSummary.demotions[0].eliminatedAfter, 4);
+  assert.equal(six.roundSummary.demotions[0].drop, 3);
+  assert.equal(six.roundSummary.demotions[0].floorReached, true);
+
+  const standard = chainRound(3, false, 12);
+  assert.equal(get(standard, 'p0').level, 12);
+  assert.deepEqual(standard.roundSummary.demotions, []);
+
+  const notGold = chainRound(3, true, 11);
+  assert.equal(get(notGold, 'p0').level, 11);
+  assert.deepEqual(notGold.roundSummary.demotions, []);
+
+  // A player who only reaches gold at this round's settlement keeps it: the rule is
+  // for players who were already gold when the round started.
+  const promoted = Rules.createGame({ botCount: 3, config: { hardMode: true } });
+  putEveryoneTogether(promoted);
+  setPlayer(promoted, 'p0', { level: 11 });
+  let promotedState = commit(promoted, ['p0', 'p1', 'p2'], ['p0', 'p1', 'p2'], 'forward');
+  promotedState = killWithFist(promotedState, 'p0', 'p3');
+  promotedState = killWithFist(promotedState, 'p1', 'p0');
+  promotedState = killWithFist(promotedState, 'p2', 'p1');
+  assert.deepEqual(promotedState.roundEliminationOrder, ['p3', 'p0', 'p1']);
+  assert.equal(get(promotedState, 'p0').level, 12);
+  assert.deepEqual(promotedState.roundSummary.demotions, []);
+
+  // A gold winner exits with its level intact and is never a demotion target.
+  const winnerState = Rules.createGame({ botCount: 2, config: { hardMode: true } });
+  putEveryoneTogether(winnerState);
+  setPlayer(winnerState, 'p0', { level: 12 });
+  let won = commit(winnerState, ['p0'], ['p0'], 'forward');
+  won = killWithFist(won, 'p0', 'p1');
+  won = Rules.nextTurn(won);
+  won = commit(won, ['p0'], ['p0'], 'forward');
+  won = killWithFist(won, 'p0', 'p2');
+  assert.equal(won.roundSummary.goldWinnerId, 'p0');
+  assert.equal(get(won, 'p0').exited, true);
+  assert.equal(get(won, 'p0').level, 12);
+  assert.deepEqual(won.roundSummary.demotions, []);
 });
 
 test('equip always resets old progress; the weapon-drop action is gone by default', () => {
@@ -836,6 +922,29 @@ test('AI strict-gold heuristic: once only one player can still win this round, o
   let ls = commit(loose, ['p0', 'p1'], ['p0', 'p1'], 'forward');
   ls = Rules.applyAction(ls, one(ls, 'fist-kill', (a) => a.targetId === 'p2')).state;
   assert.equal(AI.goldFrontRunnerId(ls), null);
+});
+
+test('controller: hard mode option reaches game rules and is visible in the opening log', () => {
+  const hard = new Controller({ botCount: 3, difficulty: 'normal', hardMode: true, rng: mulberry32(123) });
+  assert.equal(hard.state.config.hardMode, true);
+  assert.equal(hard.hardMode, true);
+  assert.ok(hard.logs.some((l) => l.text.includes('困难模式')));
+  assert.ok(hard.logs.some((l) => l.text.includes('在自己之后被淘汰')));
+  hard._logRoundSummary({
+    round: 1, survivorName: '机器人 1', upgrades: [], goldWinnerId: null, newRank: null,
+    matchOver: false, ranking: [], isDualRound: false,
+    demotions: [{ playerId: 'p0', name: '你', from: 12, to: 10, drop: 2, eliminatedAfter: 2, floorReached: false }]
+  });
+  assert.ok(hard.logs.some((l) => l.text.includes('困难模式掉级') && l.text.includes('本轮在自己之后被淘汰 2 人') && l.text.includes('Lv.12 → Lv.10')));
+
+  const standard = new Controller({ botCount: 3, difficulty: 'normal', hardMode: false, rng: mulberry32(123) });
+  assert.equal(standard.state.config.hardMode, false);
+  assert.equal(standard.hardMode, false);
+  assert.ok(standard.logs.some((l) => l.text.includes('标准模式')));
+  assert.ok(standard.logs.every((l) => !l.text.includes('困难模式')));
+
+  const viaConfig = new Controller({ botCount: 2, difficulty: 'easy', config: { hardMode: true }, rng: mulberry32(124) });
+  assert.equal(viaConfig.state.config.hardMode, true);
 });
 
 test('controller: private bot gestures are fixed before human choice, and human choice cannot alter them', () => {

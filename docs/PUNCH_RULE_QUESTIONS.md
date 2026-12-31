@@ -1,6 +1,6 @@
 # 《打拳》规则口径与待确认问题
 
-唯一规则依据是玩家手册，原文保存为 [`games-src/punch/manual.md`](../games-src/punch/manual.md)（365 行，SHA-256 `076c01675f78a79cea687186372f91e8c034f6a0f298aa8e48937491bdb6f009`）。公开规则介绍页只展示手册原文与目录；本文件与 `rule-notes.json` 是只留在仓库内的维护者口径记录，不渲染到网站，也不修改手册原文。
+唯一规则依据是玩家手册，当前版本保存在 [`games-src/punch/manual.md`](../games-src/punch/manual.md)（365 行，SHA-256 `3fa6226706dac95a7e017b11b2973c81585ed6e6f2ff3cdc5a74ef3ac635629b`）。公开规则介绍页只展示手册正文与目录；本文件与 `rule-notes.json` 是只留在仓库内的维护者口径记录，不渲染到网站。
 
 所有可配置口径都在 [`assets/games/punch/rules.js`](../assets/games/punch/rules.js) 顶部的 `DEFAULT_CONFIG`。构造对局时可覆盖：
 
@@ -12,7 +12,7 @@ const controller = new PunchController({
 });
 ```
 
-`normalizeConfig()` 会校验每个值；没有传入的键使用下表默认值。当前对战页使用默认配置。下表与 [`games-src/punch/rule-notes.json`](../games-src/punch/rule-notes.json) 保持同步，仅作维护记录。
+`normalizeConfig()` 会校验每个值；没有传入的键使用下表默认值。当前对战页使用默认配置；设置区的“困难模式”开关会传入 `hardMode: true`（也可由 `new PunchController({ hardMode: true })` 或 `createGame({ config: { hardMode: true } })` 启用）。下表与 [`games-src/punch/rule-notes.json`](../games-src/punch/rule-notes.json) 保持同步，仅作维护记录。
 
 ## 默认配置一览
 
@@ -31,7 +31,8 @@ const controller = new PunchController({
   kickModeBasis: 'initial',
   goldWinRequiresAllKills: true,
   goldWinImmediateOnReach: false,
-  carryWeaponAcrossRounds: false
+  carryWeaponAcrossRounds: false,
+  hardMode: false
 }
 ```
 
@@ -67,10 +68,12 @@ const controller = new PunchController({
 - 先手保护对范围致死同样生效：超级黑洞只淘汰范围内不受保护的其他玩家（默认 `skip`），绝不能淘汰使用者自己。
 - 拳、小刀、大刀、黑洞和近程阶段的电棍/小枪/超黑都要求同高度、同位置；拳和小刀的**每一步**都要求近程，不能只限制最后“死”。
 - 被瞄准者可花一次行动解除**一名**射手对自己的瞄准；被多人瞄准时，每次行动只能解除其中一个，界面会列出每名射手的合法选项。
+- 飞机装弹只能在地面（H0）进行；装弹后仍须满足“位于目标正上方至少 1 层且同一水平位置”才能执行“死”，装弹后可以上升或移动。
 - 瞄准切换自动覆盖旧目标；移动、降层、打晕不自动解除已持有的瞄准，但致死仍须满足空间条件。太阳条件被破坏后瞄准保留，条件恢复前不出现致死动作。
 - 小刀“抹”与拳的晕/傻完全独立，可并存；一次恢复只处理一条路径。
 - 金指 debuff 链在任一其他操作后立即解除；金指玩家自己下一回合改做别的操作也会解除。被先手保护的 pending winner 不能被金指致死。
 - 普通出局者下一轮复活并保留等级；金指获胜者退出，之后按胜出顺序排名。输出升级结算包含已出局但本轮有淘汰数的玩家。
+- 困难模式（`hardMode: true`）下，本轮开始时已是 Lv.12「金指」但未获胜的玩家，按本轮淘汰序列中排在自己之后的玩家数掉级：12 级最多降 3 级到 Lv.9「黑洞」，即 `to = max(9, from - min(3, eliminatedAfter))`。最后存活者不在淘汰序列中，计 0 人；同一次行动同时淘汰多人时，按 `eliminateTarget` 结算顺序（也是行动日志顺序）记录先后。本轮才升到金指的玩家不属于“本轮开始时已是金指”，不触发该次掉级。
 - 所有随机选择（机器人猜拳、同分动作、同分方向）都只依赖独立 RNG；机器人猜拳 `chooseGesture(rng)` 不接收状态或人类选择，控制器在人类提交手势之前就生成并私存机器人手势，公开提示中不会泄露。
 
 ## AI 策略说明（不是手册规则）
@@ -96,4 +99,4 @@ node tests/punch.test.cjs
 python tools/build.py --check
 ```
 
-规则/控制器测试覆盖 RPS、先手保护、12 级武器的合法步骤与空间条件、双路径恢复、解除瞄准、移动/升降/踢飞、超黑保护口径、金指链与胜利条件、所有配置开关、合法动作选择、完整人机对局结束以及 7 人模式的终止性。
+规则/控制器测试覆盖 RPS、先手保护、12 级武器的合法步骤与空间条件（含飞机只能在地面装弹）、双路径恢复、解除瞄准、移动/升降/踢飞、超黑保护口径、金指链与胜利条件、困难模式金指掉级（含黑洞下限、同动作多杀顺序、最后存活者与本轮新升金指）、所有配置开关、合法动作选择、完整人机对局结束以及 7 人模式的终止性。

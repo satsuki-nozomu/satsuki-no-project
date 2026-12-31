@@ -28,8 +28,11 @@
     this.botCount = botCount;
     this.difficulty = difficulty;
     this.rng = options.rng || Math.random;
-    this.config = options.config;
-    this.state = Rules.createGame({ botCount: botCount, config: options.config });
+    var config = Object.assign({}, options.config || {});
+    if (options.hardMode !== undefined) config.hardMode = !!options.hardMode;
+    this.hardMode = !!config.hardMode;
+    this.config = config;
+    this.state = Rules.createGame({ botCount: botCount, config: config });
     this.phase = 'rps';
     this.logs = [];
     this.logSeq = 0;
@@ -41,8 +44,9 @@
     this.orderResult = [];
     this.orderStack = [];
     this.rpsAttempt = 0;
-    this._log('对局开始：你 + ' + botCount + ' 个机器人 · ' + this.difficultyLabel(difficulty) + '难度。', 'system');
-    this._log('规则：猜拳决定行动资格，十二级武器与三维走位；先达到金指并淘汰所有其他玩家者获胜退出。', 'system');
+    this._log('对局开始：你 + ' + botCount + ' 个机器人 · ' + this.difficultyLabel(difficulty) + '难度 · ' + (this.hardMode ? '困难模式' : '标准模式') + '。', 'system');
+    this._log('规则：猜拳决定行动资格，十二级武器与三维走位；先达到金指并淘汰所有其他玩家者获胜退出。' +
+      (this.hardMode ? '困难模式：金指玩家若本轮未获胜，将按本轮在自己之后被淘汰的玩家数掉级，最低为 Lv.9「黑洞」。' : ''), 'system');
     this._beginRpsForTurn();
   }
 
@@ -399,6 +403,11 @@
         } else {
           self._log(up.name + ' 本轮淘汰 ' + up.gain + ' 人，升级：Lv.' + up.from + ' → Lv.' + up.to + (up.to === 12 ? '「金指」' : '') + (up.capped ? '（封顶）' : '') + '。', 'round');
         }
+      });
+    }
+    if (summary.demotions && summary.demotions.length) {
+      summary.demotions.forEach(function (down) {
+        self._log(down.name + ' 困难模式掉级：本轮在自己之后被淘汰 ' + down.eliminatedAfter + ' 人，Lv.' + down.from + ' → Lv.' + down.to + (down.to === 9 ? '「黑洞」' : '') + '。', 'round');
       });
     }
     if (summary.goldWinnerId) {

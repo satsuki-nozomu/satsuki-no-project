@@ -63,7 +63,7 @@ satsuki_no_project/
 │  ├─ games/punch/             # 《打拳》：rules.js / ai.js / controller.js / ui.js / punch.css
 │  └─ tools/linear-system-solver/  # 求解器：linear-solver.js / cases.js / verifier.js / ui.js / linear-solver.css
 ├─ games-src/punch/
-│  ├─ manual.md                # 用户提供的完整玩家手册原文（365 行）
+│  ├─ manual.md                # 当前完整玩家手册（365 行）
 │  ├─ play-body.html           # 对战页正文模板
 │  └─ rule-notes.json          # 仓库内维护口径记录（不渲染到公开规则页）
 ├─ tools-src/linear-system-solver/body.html # 求解器页面正文模板
@@ -127,13 +127,14 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 ## 《打拳》本地人机对战
 
 - 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册与 40 条 FAQ）与 [人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)。
-- 本地玩法：1 名人类玩家 + 1～6 个机器人（默认 3）；1 个机器人是双人模式，2 个以上是多人模式。简单 / 普通 / 困难三档，默认普通。
+- 本地玩法：1 名人类玩家 + 1～6 个机器人（默认 3）；1 个机器人是双人模式，2 个以上是多人模式。机器人难度为简单 / 普通 / 困难三档，默认普通；另有独立的“困难模式”规则开关（默认关闭，与机器人难度互不绑定）。
 - 结构：`assets/games/punch/rules.js` 是纯规则引擎（无 DOM、可在 Node `require`）；`ai.js` 是机器人（猜拳层只做均匀随机，行动层只用公开状态和合法动作）；`controller.js` 是阶段机（猜拳、排序、方向、行动、轮末）；`ui.js` 只做 DOM 渲染与按钮交互。对战页由 `games-src/punch/play-body.html` 模板构建。
-- 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。公开规则页只呈现手册原文与目录，不再展示实现口径或待确认清单。
-- 设置：机器人数量、难度与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中；页面内会提示刷新、关闭或离开会丢失进度，并在刷新 / 关闭 / 站内跳转 / 重开 / 结束前弹出确认；不联网、无账号、排行或后端。
-- 机器人只有公开信息与独立随机数；人类每次出拳后才会合并机器人已提前生成的手势。机器人行动默认约 0.9 秒，加速约 0.26 秒，重开 / 结束时会取消待执行计时器。
-- 界面：顶部工具栏与行动台会显示“你的 / 当前行动者的目前武器”，玩家卡使用“目前武器”字段；高度层从低到高显示（H0 在上），每层列出同格玩家、层数与水平位置。默认移除了“放下 / 收起武器”动作；机器人评估加入 `WEAPON_HOLD_BONUS`，会明显更愿意拿起当前等级武器（有可直接击杀等更优动作时仍以击杀为先）。
-- 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页目前采用默认配置。仅供维护者查阅的口径记录在 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md) 与 `games-src/punch/rule-notes.json`，不会渲染到公开站点。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
+- 手册：`games-src/punch/manual.md` 全文由 `tools/md_lite.py` 转成规则页正文；标题、5 张表格（29 行表体）、40 条 FAQ 全部保留。当前手册版本写明飞机装弹只能在地面（H0）进行，以及困难模式的金指掉级规则；公开规则页只呈现手册正文与目录，不展示实现口径或待确认清单。
+- 设置：机器人数量、机器人难度、“困难模式”与“加速”写入浏览器 `localStorage`（键 `satsuki-punch-settings-v1`）。对局本身只在内存中；页面内会提示刷新、关闭或离开会丢失进度，并在刷新 / 关闭 / 站内跳转 / 重开 / 结束前弹出确认；不联网、无账号、排行或后端。
+- 机器人只有公开信息与独立随机数；人类每次出拳后才会合并机器人已提前生成的手势。机器人行动默认约 0.9 秒，加速约 0.26 秒，重开 / 结束时会取消待执行计时器。多人模式下，单回合内有多名机器人获胜时，其行动日志按当前节奏逐条展示，并显示“跳过本回合日志播放”按钮；点击后立刻完成本回合剩余机器人动作并显示日志，不跳过下一回合。
+- 困难模式（`hardMode`）：本轮开始时已是 Lv.12「金指」但未获胜的玩家，按本轮在自己之后被淘汰的玩家数掉级，最低 Lv.9「黑洞」、最多降 3 级；最后存活者计 0 人，本轮才升到金指不触发。同一次行动同时淘汰多人时，按结算事件（也就是行动日志）顺序比较先后。开关由 Controller 的 `hardMode` 选项或 `Rules.createGame({ config: { hardMode: true } })` 传入。
+- 空间与界面：飞机装弹只能在地面（H0）进行，装弹后仍须位于目标正上方至少 1 层且同一水平位置才能致死。行动日志面板位于操作台下方、棋盘上方，窄屏顺序同样靠前；玩家卡同时显示“可用武器（当前等级对应）”与“目前武器”。高度层从低到高显示（H0 在上），每层列出同格玩家、层数与水平位置。默认移除了“放下 / 收起武器”动作；机器人评估加入 `WEAPON_HOLD_BONUS`，会明显更愿意拿起当前等级武器（有可直接击杀等更优动作时仍以击杀为先）。
+- 规则歧义与未写明处集中在 `assets/games/punch/rules.js` 的 `DEFAULT_CONFIG`；`PunchRules.normalizeConfig()` 可用 `config` 覆盖，对战页默认使用标准口径，并可选择“困难模式”。仅供维护者查阅的口径记录在 [docs/PUNCH_RULE_QUESTIONS.md](docs/PUNCH_RULE_QUESTIONS.md) 与 `games-src/punch/rule-notes.json`，不会渲染到公开站点。模型、AI 与规则测试（仅本地开发时使用 Node，不是站点运行依赖）：
 
 ```powershell
 node tests/punch.test.cjs
@@ -365,7 +366,7 @@ gh run view --log-failed
 - [ ] `python tools/build.py --check` 通过，且新卡片目录已生成。
 - [ ] 本地双击 `index.html` 能看到正文和壁纸；或 `python tools/preview.py` 在 `/satsuki-no-project/` 路径下可打开栏目与卡片。
 - [ ] 新卡片的 `<栏目slug>/index.html` 列表与 `<栏目slug>/<卡片slug>/index.html` 详情页存在；顶部导航高亮对应栏目。
-- [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，公开规则页仍只包含完整手册（5 张规则表 / 40 条 FAQ），不含开发或交付说明；本机与窄屏对战流程、丢失进度提示和设置保存正常。
+- [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，公开规则页仍只包含完整手册（5 张规则表 / 40 条 FAQ），不含开发或交付说明；本机与窄屏对战流程、丢失进度提示和设置保存正常；飞机装弹只能在地面、困难模式金指失败按淘汰顺序掉级、日志位于棋盘上方、多人机器人多胜时可逐条播放/跳过，玩家卡同时显示可用武器。
 - [ ] 若改动《线性方程组求解器》：`node tests/linear-solver.test.cjs` 全部通过；页面“运行测试用例”显示 20 / 20，通过/失败归因与 `docs/LINEAR_SOLVER_ANALYSIS.md` 一致；逐步回放和 8×8 矩阵的窄屏横向滚动可用。
 - [ ] 窄屏（≤760px）卡片自动堆叠、无横向滚动条。
 - [ ] `git status` 已包含数据、生成页与必要的预览图；没有把 `.tools/`、`_site/`、token 加入提交。

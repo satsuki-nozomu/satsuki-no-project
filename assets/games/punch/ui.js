@@ -9,7 +9,7 @@
   var Controller = window.PunchController;
   var HUMAN_ID = Controller ? Controller.HUMAN_ID : 'p0';
   var STORAGE_KEY = 'satsuki-punch-settings-v1';
-  var DEFAULT_SETTINGS = { botCount: 3, difficulty: 'normal', speed: false };
+  var DEFAULT_SETTINGS = { botCount: 3, difficulty: 'normal', speed: false, hardMode: false };
   var PHASE_LABEL = {
     rps: '猜拳阶段',
     'order-rps': '排序猜拳阶段',
@@ -47,6 +47,7 @@
           if (Number.isInteger(saved.botCount) && saved.botCount >= 1 && saved.botCount <= 6) next.botCount = saved.botCount;
           if (AI.DIFFICULTIES.indexOf(saved.difficulty) >= 0) next.difficulty = saved.difficulty;
           if (typeof saved.speed === 'boolean') next.speed = saved.speed;
+          if (typeof saved.hardMode === 'boolean') next.hardMode = saved.hardMode;
         }
       }
     } catch (error) { /* localStorage 不可用时只用默认设置 */ }
@@ -63,6 +64,7 @@
     el.difficulty.value = ui.settings.difficulty;
     el.setupSpeed.checked = !!ui.settings.speed;
     el.speedToggle.checked = !!ui.settings.speed;
+    el.hardMode.checked = !!ui.settings.hardMode;
   }
 
   function updateSettingsFromControls(changed) {
@@ -72,6 +74,7 @@
       var count = parseInt(el.botCount.value, 10);
       if (Number.isInteger(count) && count >= 1 && count <= 6) ui.settings.botCount = count;
       if (AI.DIFFICULTIES.indexOf(el.difficulty.value) >= 0) ui.settings.difficulty = el.difficulty.value;
+      ui.settings.hardMode = !!el.hardMode.checked;
     }
     syncSettingsControls();
     saveSettings();
@@ -138,6 +141,12 @@
     return player.level >= 2 ? '未持武器（拳）' : '无（拳）';
   }
 
+  function availableWeaponText(player) {
+    if (!player) return '—';
+    var weapon = Rules.WEAPONS[player.level];
+    return weapon ? weapon.name : '未知武器';
+  }
+
   function shortName(player) {
     if (player.isHuman) return '你';
     return '机' + player.id.slice(1);
@@ -170,6 +179,7 @@
       ui.controller = new Controller({
         botCount: ui.settings.botCount,
         difficulty: ui.settings.difficulty,
+        hardMode: ui.settings.hardMode,
         rng: Math.random
       });
     } catch (error) {
@@ -221,6 +231,42 @@
       renderAll();
       scheduleAutomation();
     }, delay);
+  }
+
+  function canSkipCurrentTurnBotLog() {
+    var controller = ui.controller;
+    if (!controller || controller.phase !== 'action' || controller.state.status !== 'action') return false;
+    if (controller.state.mode !== 'multi') return false;
+    var botWinners = (controller.initialWinners || []).filter(function (id) { return id !== HUMAN_ID; });
+    if (botWinners.length < 2) return false;
+    var actor = controller.getCurrentPlayer();
+    return !!(actor && !actor.isHuman);
+  }
+
+  function skipCurrentTurnBotLog() {
+    var controller = ui.controller;
+    if (!canSkipCurrentTurnBotLog()) return;
+    clearBotTimer();
+    var turnSerial = controller.state.turnSerial;
+    var session = ui.session;
+    try {
+      var guard = 0;
+      while (guard < 64) {
+        guard += 1;
+        if (ui.controller !== controller || ui.session !== session) break;
+        if (controller.state.turnSerial !== turnSerial) break;
+        if (controller.phase !== 'action' || controller.state.status !== 'action') break;
+        var actor = controller.getCurrentPlayer();
+        if (!actor || actor.isHuman) break;
+        controller.playBotAction();
+      }
+      ui.error = null;
+    } catch (error) {
+      ui.error = error.message || String(error);
+      if (window.console && console.error) console.error(error);
+    }
+    renderAll();
+    scheduleAutomation();
   }
 
   function safeCall(action) {
@@ -322,6 +368,14 @@
         '<span class="punch-upgrade__gain">' + (same ? '已封顶' : '升 ' + (up.to - up.from) + ' 级') + '</span></li>'
       );
     }).join('');
+    var demotions = (summary.demotions || []).map(function (down) {
+      return (
+        '<li class="punch-upgrade punch-demotion"><span class="punch-upgrade__name">' + escapeHtml(down.name) + '</span>' +
+        '<span class="punch-upgrade__change">Lv.' + down.from + ' → Lv.' + down.to + (down.to === 9 ? '「黑洞」' : '') + '</span>' +
+        '<span class="punch-upgrade__gain">之后淘汰 ' + down.eliminatedAfter + ' 人 · 降 ' + down.drop + ' 级' +
+        (down.eliminatedAfter > down.drop ? ' · 最低降至黑洞' : '') + '</span></li>'
+      );
+    }).join('');
     var ranking = '';
     if (isGameover) {
       ranking = '<ol class="punch-ranking" aria-label="最终名次">' + summary.ranking.map(function (row) {
@@ -346,6 +400,8 @@
       '<h3 class="punch-summary__title">' + (isGameover ? '本场对局结束' : '第 ' + summary.round + ' 轮结算') + '</h3>' +
       '<p class="punch-summary__survivor">本轮最后存活者：<strong>' + escapeHtml(summary.survivorName) + '</strong></p>' +
       (upgrades ? '<ul class="punch-upgrade-list" aria-label="升级结算">' + upgrades + '</ul>' : '<p class="punch-muted">本轮无人升级。</p>') +
+      (demotions ? '<p class="punch-summary__demotion-note">困难模式 · 金指未获胜掉级</p>' +
+        '<ul class="punch-upgrade-list punch-demotion-list" aria-label="困难模式掉级结算">' + demotions + '</ul>' : '') +
       gold + ranking +
       '<div class="punch-summary__actions">' + nextButton +
       '<button type="button" class="btn btn--secondary" data-command="restart">再来一局（相同设置）</button>' +
@@ -526,6 +582,7 @@
         (!p.alive && !p.exited ? ' is-eliminated' : '') + (p.exited ? ' is-exited' : '') +
         (playerIsPending(p) ? ' is-protected' : '');
       var weapon = weaponText(p);
+      var availableWeapon = availableWeaponText(p);
       var tags = Rules.playerStatusTexts(state, p);
       if (state.status === 'gameover') {
         if (tags.length === 0) tags = ['对局结束'];
@@ -544,9 +601,10 @@
         '<div class="punch-player-card__chips">' + protection + standing + '</div></div>' +
         '<div class="punch-player-card__stats">' +
         '<div class="punch-stat"><span>等级</span><strong>Lv.' + p.level + '</strong></div>' +
+        '<div class="punch-stat punch-stat--available"><span>可用武器</span><strong>' + escapeHtml(availableWeapon) + '</strong></div>' +
         '<div class="punch-stat"><span>目前武器</span><strong>' + escapeHtml(weapon) + '</strong></div>' +
         '<div class="punch-stat"><span>高度 / 位置</span><strong>' + pos + '</strong></div>' +
-        '<div class="punch-stat"><span>淘汰数</span><strong>本轮 ' + p.eliminationsRound + ' / 累计 ' + p.eliminationsTotal + '</strong></div>' +
+        '<div class="punch-stat punch-stat--wide"><span>淘汰数</span><strong>本轮 ' + p.eliminationsRound + ' / 累计 ' + p.eliminationsTotal + '</strong></div>' +
         '</div>' +
         '<div class="punch-player-card__status">' + tagsHtml + '</div>' +
         '<div class="punch-level-meter" aria-hidden="true"><span style="width:' + Math.round((p.level / 12) * 100) + '%"></span></div>' +
@@ -605,6 +663,7 @@
 
   function renderLog() {
     var logs = ui.controller.logs;
+    if (el.logPlayback) el.logPlayback.hidden = !canSkipCurrentTurnBotLog();
     el.log.innerHTML = logs.map(function (entry) {
       return '<li class="punch-log__item punch-log__item--' + escapeHtml(entry.kind) + '">' +
         '<span class="punch-log__meta">R' + entry.round + '·T' + entry.turn + '</span>' +
@@ -666,6 +725,7 @@
     el.arena = $('punch-arena');
     el.botCount = $('punch-bot-count');
     el.difficulty = $('punch-difficulty');
+    el.hardMode = $('punch-hard-mode');
     el.setupSpeed = $('punch-setup-speed');
     el.speedToggle = $('punch-speed-toggle');
     el.start = $('punch-start');
@@ -680,6 +740,8 @@
     el.playersBody = $('punch-players-body');
     el.boardBody = $('punch-board-body');
     el.log = $('punch-log');
+    el.logPlayback = $('punch-log-playback');
+    el.logSkip = $('punch-log-skip');
     el.dialog = $('punch-action-dialog');
     el.dialogTitle = $('punch-dialog-title');
     el.dialogHint = $('punch-dialog-hint');
@@ -688,15 +750,13 @@
 
     ui.settings = loadSettings();
     syncSettingsControls();
-    if (ui.settings.difficulty === 'hard') {
-      // 困难档在极多玩家时也可能变慢，仍允许选择；这里不做限制，只保留默认普通。
-    }
 
     el.start.addEventListener('click', startGame);
     el.restart.addEventListener('click', requestStartGame);
     el.end.addEventListener('click', requestReturnToSetup);
     el.botCount.addEventListener('change', function () { updateSettingsFromControls('setup'); });
     el.difficulty.addEventListener('change', function () { updateSettingsFromControls('setup'); });
+    el.hardMode.addEventListener('change', function () { updateSettingsFromControls('setup'); });
     el.setupSpeed.addEventListener('change', function () {
       ui.settings.speed = !!el.setupSpeed.checked;
       syncSettingsControls();
@@ -709,6 +769,7 @@
       if (ui.controller && ui.controller.phase === 'action' && ui.botTimer !== null) scheduleAutomation();
     });
     el.commandBody.addEventListener('click', onCommandClick);
+    el.logSkip.addEventListener('click', skipCurrentTurnBotLog);
     el.dialogOptions.addEventListener('click', onDialogClick);
     el.dialog.addEventListener('click', function (event) {
       if (event.target === el.dialog) { closeDialog(); }

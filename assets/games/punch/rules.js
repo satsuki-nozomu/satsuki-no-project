@@ -59,7 +59,8 @@
     kickModeBasis: 'initial', // initial | active-at-round-start
     goldWinRequiresAllKills: true,
     goldWinImmediateOnReach: false,
-    carryWeaponAcrossRounds: false
+    carryWeaponAcrossRounds: false,
+    hardMode: false // 困难模式：本轮开始时为金指但未获胜的玩家，按本轮在自己之后被淘汰的玩家数掉级
   };
 
   var CONFIG_FLAG_KEYS = [
@@ -71,7 +72,8 @@
     'clearAimOnTargetElimination',
     'goldWinRequiresAllKills',
     'goldWinImmediateOnReach',
-    'carryWeaponAcrossRounds'
+    'carryWeaponAcrossRounds',
+    'hardMode'
   ];
 
   function clone(value) {
@@ -217,6 +219,7 @@
       status: 'awaiting-rps',
       roundStartActiveIds: players.map(function (p) { return p.id; }),
       roundStartLevels: roundStartLevels,
+      roundEliminationOrder: [],
       winners: [],
       sortedWinners: [],
       losers: [],
@@ -521,11 +524,13 @@
 
     if (level === 8) {
       if (!ws.loaded) {
-        actions.push(makeAction(state, actor, {
-          type: 'plane-load', groupKey: 'plane-load', groupLabel: '装弹', title: '飞机装弹',
-          detail: '装弹无特殊限制；之后需位于目标正上方至少 1 层且同一水平位置',
-          log: actor.name + ' 使用飞机：装弹'
-        }));
+        if (actor.height === 0) {
+          actions.push(makeAction(state, actor, {
+            type: 'plane-load', groupKey: 'plane-load', groupLabel: '装弹', title: '飞机装弹',
+            detail: '只能在地面（H0）装弹；之后需位于目标正上方至少 1 层且同一水平位置',
+            log: actor.name + ' 使用飞机：装弹'
+          }));
+        }
       } else {
         others.forEach(function (target) {
           if (killEligible(target) && sameHorizontal(actor, target) && actor.height >= target.height + 1) {
@@ -784,6 +789,8 @@
     target.alive = false;
     killer.eliminationsRound += 1;
     killer.eliminationsTotal += 1;
+    if (!Array.isArray(state.roundEliminationOrder)) state.roundEliminationOrder = [];
+    state.roundEliminationOrder.push(target.id);
     events.push({
       type: 'eliminated',
       targetId: target.id,
@@ -860,6 +867,8 @@
       wasGoldAtStart: wasGoldAtStart,
       allKillsBySurvivor: allKills,
       isDualRound: isDual,
+      hardMode: !!config.hardMode,
+      demotions: [],
       ranking: []
     };
     state.players.forEach(function (p) { summary.kills[p.id] = p.eliminationsRound; });
@@ -872,6 +881,35 @@
       summary.goldWinnerId = survivor.id;
       summary.newRank = rank;
       state.ranking.push({ playerId: survivor.id, name: survivor.name, rank: rank, round: state.round, kind: 'gold' });
+    }
+
+    if (config.hardMode) {
+      // 困难模式：只看本轮开始时已经是金指、且没有以金指获胜的玩家。
+      // “在自己之后被淘汰”按本轮淘汰事件的结算顺序比较；同一动作淘汰多人时，
+      // 也沿用行动日志中逐个淘汰事件的顺序。最后存活者不在淘汰序列中，计 0 人。
+      var eliminationOrder = Array.isArray(state.roundEliminationOrder) ? state.roundEliminationOrder : [];
+      startIds.forEach(function (id) {
+        var p = getPlayer(state, id);
+        if (!p || p.exited || state.roundStartLevels[id] !== 12) return;
+        if (summary.goldWinnerId === id) return;
+        var pos = eliminationOrder.indexOf(id);
+        var eliminatedAfter = pos === -1 ? 0 : eliminationOrder.length - pos - 1;
+        if (eliminatedAfter <= 0) return;
+        var from = p.level;
+        var drop = Math.min(3, eliminatedAfter);
+        var to = Math.max(9, from - drop);
+        if (to >= from) return;
+        p.level = to;
+        summary.demotions.push({
+          playerId: p.id,
+          name: p.name,
+          from: from,
+          to: to,
+          drop: from - to,
+          eliminatedAfter: eliminatedAfter,
+          floorReached: to === 9
+        });
+      });
     }
 
     var remaining = state.players.filter(function (p) { return !p.exited; });
@@ -1045,6 +1083,7 @@
       }
       case 'plane-load': {
         var plws = weaponState(); assert(!plws.loaded, '飞机已经装弹');
+        assert(actor.height === 0, '飞机只能在地面装弹');
         plws.loaded = true;
         break;
       }
@@ -1264,6 +1303,7 @@
     next.turnSerial += 1;
     next.status = 'awaiting-rps';
     next.roundSummary = null;
+    next.roundEliminationOrder = [];
     next.winners = [];
     next.sortedWinners = [];
     next.losers = [];

@@ -33,9 +33,9 @@ class PunchContentTests(unittest.TestCase):
         cls.rendered = md_lite.render_manual(cls.manual, heading_offset=1)
         cls.site, cls.outputs = build.build_html_outputs()
 
-    def test_manual_source_is_the_supplied_original(self) -> None:
+    def test_manual_source_is_the_current_published_revision(self) -> None:
         digest = hashlib.sha256(self.manual_bytes).hexdigest()
-        self.assertEqual(digest, "076c01675f78a79cea687186372f91e8c034f6a0f298aa8e48937491bdb6f009")
+        self.assertEqual(digest, "3fa6226706dac95a7e017b11b2973c81585ed6e6f2ff3cdc5a74ef3ac635629b")
         self.assertEqual(len(self.manual.splitlines()), 365)
 
     def test_every_manual_word_character_survives_to_html(self) -> None:
@@ -97,12 +97,21 @@ class PunchContentTests(unittest.TestCase):
             "punch-progress-note",
             "punch-my-weapon",
             "punch-action-dialog",
+            "punch-hard-mode",
+            "punch-log-playback",
+            "punch-log-skip",
         ):
             self.assertIn(f'id="{element_id}"', play)
         self.assertIn("../../../assets/games/punch/rules.js", play)
         self.assertIn('href="../"', play)
         self.assertIn('href="./"', play)
         self.assertIn("games/da-quan/play/index.html", self.outputs)
+        self.assertIn("装弹只能在地面（H0）进行", detail)
+        self.assertIn("困难模式", detail)
+        self.assertIn("在自己之后被淘汰的玩家数", detail)
+        self.assertIn("跳过本回合日志播放", play)
+        self.assertIn("可用武器按等级", play)
+        self.assertIn("本回合有多名机器人获胜", play)
         rules_js = (ROOT / "assets" / "games" / "punch" / "rules.js").read_text(encoding="utf-8")
         self.assertIn("allowUnarmedSwitch: false", rules_js)
 

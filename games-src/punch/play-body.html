@@ -7,7 +7,7 @@
       <div class="punch-hero__copy">
         <p class="eyebrow">MINI GAMES / PUNCH · LOCAL PLAY</p>
         <h1>打拳 <span class="punch-hero__tag">人机对战</span></h1>
-        <p class="punch-hero__lead">石头剪刀布决定谁有资格行动，十二级武器与三维空间走位交织成一场回合制淘汰战。先选好机器人与难度，再让拳头说话。</p>
+        <p class="punch-hero__lead">石头剪刀布决定谁有资格行动，十二级武器与三维空间走位交织成一场回合制淘汰战。先选好机器人、难度与规则，再让拳头说话。</p>
         <ul class="punch-hero__badges" aria-label="对战特性">
           <li>1 名人类玩家</li>
           <li>1–6 个机器人</li>
@@ -65,9 +65,17 @@
           <small class="punch-field__hint">不加速时，机器人每次行动前会短暂停留并显示“思考中”，行动后写入日志；可随时在顶部再次切换。</small>
         </div>
       </div>
+      <div class="punch-hard-mode">
+        <label class="punch-switch" for="punch-hard-mode">
+          <input type="checkbox" id="punch-hard-mode" name="punch-hard-mode">
+          <span class="punch-switch__track" aria-hidden="true"></span>
+          <span id="punch-hard-mode-label">困难模式 <small>金指失败会掉级</small></span>
+        </label>
+        <small class="punch-field__hint">开启后，本轮开始时已是「金指」但未获胜的玩家，将按本轮在自己之后被淘汰的玩家数掉级，最低降至 Lv.9「黑洞」。</small>
+      </div>
       <div class="punch-setup__actions">
         <button class="btn btn--primary punch-start-btn" id="punch-start" type="button">开始对战 <span aria-hidden="true">→</span></button>
-        <p>对局只保存在当前页面内存中；刷新会重新开始，但本机会记住机器人数量、难度与加速设置。</p>
+        <p>对局只保存在当前页面内存中；刷新会重新开始，但本机会记住机器人数量、难度、规则模式与加速设置。</p>
       </div>
     </section>
 
@@ -92,13 +100,28 @@
 
       <p class="punch-progress-note" id="punch-progress-note" role="note">
         <strong>对局进度不会保留</strong>
-        <span>对局只存在于当前页面。刷新、关闭或离开此页都会丢失当前进度；机器人数量、难度与加速设置会保留在本机。</span>
+        <span>对局只存在于当前页面。刷新、关闭或离开此页都会丢失当前进度；机器人数量、难度、规则模式与加速设置会保留在本机。</span>
       </p>
 
       <div class="punch-grid">
         <section class="punch-panel punch-command" id="punch-command" aria-labelledby="punch-command-title">
           <h2 class="sr-only" id="punch-command-title">当前回合操作台</h2>
           <div id="punch-command-body"></div>
+        </section>
+
+        <section class="punch-panel punch-log-panel" aria-labelledby="punch-log-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">MATCH LOG</p>
+              <h2 id="punch-log-title">行动日志</h2>
+            </div>
+            <span class="punch-panel__hint">最新记录在下方</span>
+          </div>
+          <div class="punch-log-playback" id="punch-log-playback" hidden>
+            <span>本回合有多名机器人获胜，正在逐条播放行动日志。</span>
+            <button type="button" class="punch-log-skip" id="punch-log-skip">跳过本回合日志播放</button>
+          </div>
+          <ol id="punch-log" class="punch-log" role="log" aria-live="polite" aria-label="行动日志"></ol>
         </section>
 
         <section class="punch-panel punch-order" aria-labelledby="punch-order-title">
@@ -118,7 +141,7 @@
               <p class="section-kicker">PLAYERS</p>
               <h2 id="punch-players-title">玩家列表</h2>
             </div>
-            <span class="punch-panel__hint">淘汰数：本轮 / 累计</span>
+            <span class="punch-panel__hint">可用武器按等级 · 淘汰数：本轮 / 累计</span>
           </div>
           <div id="punch-players-body"></div>
         </section>
@@ -135,16 +158,6 @@
           <div id="punch-board-body" class="punch-board__body"></div>
         </section>
 
-        <section class="punch-panel punch-log-panel" aria-labelledby="punch-log-title">
-          <div class="punch-panel__head">
-            <div>
-              <p class="section-kicker">MATCH LOG</p>
-              <h2 id="punch-log-title">行动日志</h2>
-            </div>
-            <span class="punch-panel__hint">最新记录在下方</span>
-          </div>
-          <ol id="punch-log" class="punch-log" role="log" aria-live="polite" aria-label="行动日志"></ol>
-        </section>
       </div>
     </section>
 
