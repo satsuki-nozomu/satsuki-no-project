@@ -23,6 +23,7 @@ import md_lite
 
 ROOT = Path(__file__).resolve().parent.parent
 PUNCH_SRC = ROOT / "games-src" / "punch"
+GUN_SRC = ROOT / "games-src" / "gun"
 TOOLS_SRC = ROOT / "tools-src" / "linear-system-solver"
 MANIFEST_NAME = ".build-manifest.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -236,7 +237,7 @@ def validate_category(nav: Dict[str, Any], data: Dict[str, Any]) -> Dict[str, An
         card["palette"] = palette
         if "gameId" in card:
             need(is_text(card["gameId"]), f"{loc}: gameId 必须是非空字符串")
-            need(card["gameId"] in ("punch",), f"{loc}: 目前 gameId 只支持 punch")
+            need(card["gameId"] in ("punch", "gun"), f"{loc}: gameId 只支持 punch 或 gun")
         if "toolId" in card:
             need(is_text(card["toolId"]), f"{loc}: toolId 必须是非空字符串")
             need(card["toolId"] in ("linear-system-solver",), f"{loc}: 目前 toolId 只支持 linear-system-solver")
@@ -649,15 +650,21 @@ def render_intro_page(
     )
 
 
-def game_tabs(handbook_href: str, play_href: str, active: str) -> str:
+def game_tabs(
+    handbook_href: str,
+    play_href: str,
+    active: str,
+    game_name: str = "打拳",
+    handbook_label: str = "玩家手册",
+) -> str:
     def tab(key: str, label: str, href: str, icon_name: str) -> str:
         classes = "punch-tab is-active" if key == active else "punch-tab"
         current = ' aria-current="page"' if key == active else ""
         return f'<a class="{classes}" href="{esc(href)}"{current}>{icon(icon_name)}<span>{esc(label)}</span></a>'
 
     return (
-        '<nav class="punch-tabs" aria-label="《打拳》页面切换">'
-        + tab("handbook", "玩家手册", handbook_href, "book")
+        f'<nav class="punch-tabs" aria-label="《{esc(game_name)}》页面切换">'
+        + tab("handbook", handbook_label, handbook_href, "book")
         + tab("play", "人机对战", play_href, "play")
         + "</nav>"
     )
@@ -682,6 +689,53 @@ def render_punch_rulebook() -> str:
   </nav>
   <div class="punch-manual__content">
     {result.html}
+  </div>
+</section>
+"""
+
+
+def render_gun_rulebook() -> str:
+    """Render the complete 打枪 handbook, with each chapter as a native details block."""
+    manual_text = (GUN_SRC / "manual.md").read_text(encoding="utf-8-sig")
+    result = md_lite.render_manual(manual_text, heading_offset=1)
+    parts = re.split(
+        r'(?=<h3 id="manual-section-\d+" class="md-heading md-h2">)',
+        result.html,
+    )
+    sections = []
+    for part in parts[1:]:
+        match = re.match(
+            r'<h3 id="(manual-section-\d+)" class="md-heading md-h2">(.*?)</h3>\s*',
+            part,
+            flags=re.S,
+        )
+        if not match:
+            continue
+        section_id, label = match.group(1), match.group(2)
+        body = part[match.end():]
+        sections.append(
+            f'<details class="gun-rule-section" id="{esc(section_id)}" open>'
+            f'<summary><span>{label}</span><span class="gun-rule-section__toggle" aria-hidden="true"></span></summary>'
+            f'<div class="gun-rule-section__body">{body}</div>'
+            '</details>'
+        )
+    toc = "".join(
+        f'<li><a href="#{esc(item["id"])}">{esc(item["label"])}</a></li>'
+        for item in result.toc
+    )
+    return f"""
+<section class="punch-manual gun-manual" id="manual" aria-label="《打枪》游戏介绍与玩家手册全文">
+  <div class="punch-manual__banner">
+    <p class="eyebrow">PLAYER HANDBOOK / 游戏介绍</p>
+    <p>《打枪》完整玩家手册。每个章节都可以点击标题展开或收起；窄屏下，规则表格可在框内左右滑动查看。</p>
+  </div>
+  <nav class="punch-manual-toc" aria-label="《打枪》游戏介绍目录">
+    <p class="punch-manual-toc__label">手册目录</p>
+    <ol>{toc}</ol>
+  </nav>
+  <div class="punch-manual__content gun-manual__content">
+    <h2 class="punch-manual__title" id="gun-manual-title">《打枪》玩家手册</h2>
+    {''.join(sections)}
   </div>
 </section>
 """
@@ -727,6 +781,51 @@ def render_punch_play_page(
         asset_url=asset,
         url_for=url_for,
         body_class="page-punch-play",
+        extra_head=extra_head,
+    )
+
+
+def render_gun_play_page(
+    site: Dict[str, Any],
+    category: Dict[str, Any],
+    card: Dict[str, Any],
+    route: str,
+    url_for: Callable[[str], str],
+) -> str:
+    nav = category["nav"]
+    category_route = nav["slug"]
+    detail_route = f"{category_route}/{card['slug']}"
+    template = (GUN_SRC / "play-body.html").read_text(encoding="utf-8-sig")
+    body = template.replace(
+        "{{BREADCRUMBS}}",
+        breadcrumbs([("首页", ""), (nav["label"], category_route), (card["title"], detail_route), ("人机对战", None)], url_for),
+    ).replace(
+        "{{GAME_TABS}}",
+        game_tabs(url_for(detail_route), url_for(route), "play", game_name=card["title"], handbook_label="游戏介绍"),
+    )
+
+    def asset(path: str) -> str:
+        return asset_prefix(route) + path
+
+    extra_head = "\n".join(
+        [
+            f'<link rel="stylesheet" href="{esc(asset("assets/games/punch/punch.css"))}">',
+            f'<link rel="stylesheet" href="{esc(asset("assets/games/gun/gun.css"))}">',
+            f'<script src="{esc(asset("assets/games/gun/gun-rules.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/gun/gun-ai.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/gun/gun-controller.js"))}" defer></script>',
+            f'<script src="{esc(asset("assets/games/gun/gun-ui.js"))}" defer></script>',
+        ]
+    )
+    return layout(
+        site=site,
+        title=f"{card['title']} · 人机对战",
+        description=card["summary"],
+        body=body,
+        active_slug=nav["slug"],
+        asset_url=asset,
+        url_for=url_for,
+        body_class="page-gun-play",
         extra_head=extra_head,
     )
 
@@ -845,7 +944,7 @@ def render_card(
     href = url_for(f"{nav['slug']}/{card['slug']}")
     title = esc(card["title"])
     actions = []
-    if card.get("gameId") == "punch":
+    if card.get("gameId") in ("punch", "gun"):
         play_href = url_for(f"{nav['slug']}/{card['slug']}/play")
         actions.append(
             f'<a class="card-play-link" href="{esc(play_href)}" aria-label="开始《{title}》人机对战"><span>开始对战</span>{icon("play")}</a>'
@@ -976,29 +1075,50 @@ def render_detail_page(
     slug = card["slug"]
     category_route = nav["slug"]
     is_punch = card.get("gameId") == "punch"
-    play_href = url_for(f"{category_route}/{slug}/play") if is_punch else ""
-    tabs_html = game_tabs(url_for(f"{category_route}/{slug}"), play_href, "handbook") if is_punch else ""
-    manual_html = render_punch_rulebook() if is_punch else ""
-    extra_head = (
-        f'<link rel="stylesheet" href="{esc(asset_prefix(route) + "assets/games/punch/punch.css")}">'
-        if is_punch else ""
+    is_gun = card.get("gameId") == "gun"
+    is_game = is_punch or is_gun
+    play_href = url_for(f"{category_route}/{slug}/play") if is_game else ""
+    tabs_html = (
+        game_tabs(
+            url_for(f"{category_route}/{slug}"),
+            play_href,
+            "handbook",
+            game_name="打枪" if is_gun else "打拳",
+            handbook_label="游戏介绍" if is_gun else "玩家手册",
+        )
+        if is_game else ""
     )
+    manual_html = (
+        render_punch_rulebook() if is_punch
+        else (render_gun_rulebook() if is_gun else "")
+    )
+    if is_punch:
+        extra_head = f'<link rel="stylesheet" href="{esc(asset_prefix(route) + "assets/games/punch/punch.css")}">'
+    elif is_gun:
+        extra_head = "\n".join(
+            [
+                f'<link rel="stylesheet" href="{esc(asset_prefix(route) + "assets/games/punch/punch.css")}">',
+                f'<link rel="stylesheet" href="{esc(asset_prefix(route) + "assets/games/gun/gun.css")}">',
+            ]
+        )
+    else:
+        extra_head = ""
     head_play = (
         f'<div class="punch-detail-cta"><a class="btn btn--primary" href="{esc(play_href)}">{icon("play")} 开始人机对战</a>'
-        '<span>1 名人类玩家 · 1–6 个机器人 · 无需联网</span></div>'
-        if is_punch else ""
+        '<span>' + ('1 名人类玩家 · 1–6 个机器人 · 同时提交 · 分步结算' if is_gun else '1 名人类玩家 · 1–6 个机器人 · 无需联网') + '</span></div>'
+        if is_game else ""
     )
     manual_toc = (
-        '<li><a class="toc-link" data-spy-link href="#manual">完整玩家手册</a></li>' if is_punch else ""
+        f'<li><a class="toc-link" data-spy-link href="#manual">{"完整游戏介绍" if is_gun else "完整玩家手册"}</a></li>' if is_game else ""
     )
-    entry_eyebrow = "PLAY / 本地人机对战" if is_punch else "ENTRY / 项目入口"
-    entry_title = "开始对战" if is_punch else "项目入口"
-    entry_toc_label = "开始对战" if is_punch else "项目入口"
+    entry_eyebrow = "PLAY / 本地人机对战" if is_game else "ENTRY / 项目入口"
+    entry_title = "开始对战" if is_game else "项目入口"
+    entry_toc_label = "开始对战" if is_game else "项目入口"
     body_paragraphs = "".join(f"<p>{esc(paragraph)}</p>" for paragraph in card["body"])
     note_items = "".join(f"<li>{esc(note)}</li>" for note in card["notes"])
     facts_badge = status_badge(card["status"])
     entry_note = esc(card["entryNote"])
-    if is_punch:
+    if is_game:
         entry_action = (
             f'<a class="btn btn--primary" href="{esc(play_href)}">进入人机对战 {icon("arrow-right")}</a>'
         )
@@ -1184,6 +1304,12 @@ def build_html_outputs() -> Tuple[Dict[str, Any], Dict[str, str]]:
                 play_route = f"{detail_route}/play"
                 play_url_for = lambda target, current=play_route: relative_url(current, target)
                 outputs[f"{play_route}/index.html"] = render_punch_play_page(
+                    site, category, card, play_route, play_url_for
+                )
+            elif card.get("gameId") == "gun":
+                play_route = f"{detail_route}/play"
+                play_url_for = lambda target, current=play_route: relative_url(current, target)
+                outputs[f"{play_route}/index.html"] = render_gun_play_page(
                     site, category, card, play_route, play_url_for
                 )
 

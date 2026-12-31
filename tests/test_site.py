@@ -132,6 +132,123 @@ class PunchContentTests(unittest.TestCase):
         self.assertIn("本地背景音乐", hap)
 
 
+class GunContentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.manual = (ROOT / "games-src" / "gun" / "manual.md").read_text(encoding="utf-8")
+        cls.rendered = md_lite.render_manual(cls.manual, heading_offset=1)
+        cls.site, cls.outputs = build.build_html_outputs()
+
+    def test_manual_source_is_complete(self) -> None:
+        self.assertEqual(self.rendered.stats["headings"], 13)
+        self.assertEqual(self.rendered.stats["tables"], 7)
+        self.assertEqual(self.rendered.stats["table_rows"], 39)
+        self.assertEqual(self.rendered.stats["faq_questions"], 15)
+        self.assertEqual(len(self.rendered.toc), 8)
+        for heading in (
+            "一、游戏概述",
+            "二、每回合流程",
+            "3.2 防御",
+            "3.4 最大值规则",
+            "四、炸弹",
+            "五、普通子弹与炸弹的结算顺序",
+            "六、出局与排名",
+            "八、FAQ",
+        ):
+            self.assertIn(heading, self.rendered.html)
+
+    def test_manual_keeps_every_character_and_required_topics(self) -> None:
+        extractor = _TextExtractor()
+        extractor.feed(self.rendered.html)
+        text = "".join(extractor.parts)
+        source_without_ol_numbers = "\n".join(
+            re.sub(r"^\s*\d+\.\s+", "", line) for line in self.manual.splitlines()
+        )
+        self.assertEqual(
+            re.findall(r"\w", text),
+            re.findall(r"\w", source_without_ol_numbers),
+            "rendered handbook must preserve all manual text",
+        )
+        for phrase in (
+            "超级防御", "最大值规则", "投弹抵消", "同一回合出局", "范围伤害",
+            "0 发子弹",
+        ):
+            self.assertIn(phrase, text)
+
+    def test_rulebook_is_collapsible_and_public_copy_is_clean(self) -> None:
+        rulebook = build.render_gun_rulebook()
+        self.assertIn('id="manual"', rulebook)
+        self.assertEqual(rulebook.count('<details class="gun-rule-section"'), 8)
+        self.assertEqual(rulebook.count("<details class=\"gun-rule-section\" id="), 8)
+        self.assertIn("</details>", rulebook)
+        for public_exclusion in ("待确认问题", "实现口径", "rule-notes", "GUN_RULE_QUESTIONS", "附件"):
+            self.assertNotIn(public_exclusion, rulebook)
+
+    def test_builder_generates_gun_handbook_and_play_pages(self) -> None:
+        detail = self.outputs["games/da-qiang/index.html"]
+        play = self.outputs["games/da-qiang/play/index.html"]
+        listing = self.outputs["games/index.html"]
+        self.assertIn("打枪", detail)
+        self.assertIn("打枪", listing)
+        self.assertIn('href="da-qiang/"', listing)
+        self.assertIn("gun.css", detail)
+        self.assertIn("punch.css", detail)
+        self.assertIn('href="play/"', detail)
+        self.assertIn("《打枪》玩家手册", detail)
+        self.assertIn("游戏介绍", detail)
+        self.assertIn('id="gun-manual-title"', detail)
+        self.assertIn('id="manual-section-3"', detail)
+        self.assertEqual(detail.count('class="md-table md-cols-'), 7)
+        self.assertNotIn("待确认问题", detail)
+        for asset in ("gun-rules.js", "gun-ai.js", "gun-controller.js", "gun-ui.js", "gun.css"):
+            self.assertIn(asset, play)
+        for element_id in (
+            "gun-setup",
+            "gun-arena",
+            "gun-bot-count",
+            "gun-difficulty",
+            "gun-mode-basis",
+            "gun-tie-rank",
+            "gun-setup-speed",
+            "gun-speed-toggle",
+            "gun-start",
+            "gun-restart",
+            "gun-end",
+            "gun-round-label",
+            "gun-phase-summary",
+            "gun-command-body",
+            "gun-players-body",
+            "gun-log",
+            "gun-progress-note",
+            "gun-shoot-dialog",
+            "gun-shoot-options",
+            "gun-shoot-confirm",
+        ):
+            self.assertIn(f'id="{element_id}"', play)
+        self.assertIn("../../../assets/games/gun/gun-rules.js", play)
+        self.assertIn('href="../"', play)
+        self.assertIn("同时秘密提交", play)
+        self.assertIn("统一公开结算", play)
+        self.assertIn("高级规则选项", play)
+        self.assertIn("结束对局", play)
+        self.assertIn("对局进度不会保留", play)
+        self.assertIn("games/da-qiang/play/index.html", self.outputs)
+
+    def test_gun_public_assets_are_local_and_free_of_handoff_copy(self) -> None:
+        for relative in (
+            "assets/games/gun/gun-rules.js",
+            "assets/games/gun/gun-ai.js",
+            "assets/games/gun/gun-controller.js",
+            "assets/games/gun/gun-ui.js",
+            "assets/games/gun/gun.css",
+        ):
+            path = ROOT / relative
+            self.assertTrue(path.exists(), relative)
+            text = path.read_text(encoding="utf-8")
+            for phrase in ("附件", "待确认", "回归测试", "开发中", "占位", "实现口径", "TODO", "测试数据"):
+                self.assertNotIn(phrase, text, f"{relative}: {phrase}")
+
+
 class LinearSolverSiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -139,7 +256,7 @@ class LinearSolverSiteTests(unittest.TestCase):
         cls.tool = cls.outputs["tools/linear-system-solver/index.html"]
 
     def test_tools_category_and_solver_pages_are_generated(self) -> None:
-        self.assertEqual(len([key for key in self.outputs if key.endswith(".html")]), 10)
+        self.assertEqual(len([key for key in self.outputs if key.endswith(".html")]), 12)
         self.assertIn("tools/index.html", self.outputs)
         self.assertIn("tools/linear-system-solver/index.html", self.outputs)
         listing = self.outputs["tools/index.html"]

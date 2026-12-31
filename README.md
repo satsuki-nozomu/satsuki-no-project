@@ -19,7 +19,7 @@
 | 小工具 | `tools` | 卡片列表 + 交互工具页 | <https://satsuki-nozomu.github.io/satsuki-no-project/tools/> |
 | hap项目 | `hap-projects` | 卡片列表 + 卡片详情 | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/> |
 
-根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 3 张卡片：`小游戏` 是本地人机对战《打拳》，`小工具` 是在浏览器本地运行的《线性方程组求解器》，`hap项目` 是 HarmonyOS 应用《みゃー姉》。
+根地址 <https://satsuki-nozomu.github.io/satsuki-no-project/> 默认直接显示“项目介绍”，不会白屏或跳出子路径。当前共 4 张卡片：`小游戏` 是本地人机对战《打拳》与《打枪》，`小工具` 是在浏览器本地运行的《线性方程组求解器》，`hap项目` 是 HarmonyOS 应用《みゃー姉》。
 
 > **hap项目 = HarmonyOS 系统安装包（HAP）。** 当前只有一个真实项目：[みゃー姉 — 本地电子书阅读器](https://github.com/satsuki-nozomu/ebookreader)，其 HAP 位于仓库 `dist/ebookreader-entry-default-unsigned.hap`；该包尚未签名，安装前请按仓库 README 完成签名。
 
@@ -28,6 +28,7 @@
 | 栏目 | 卡片 slug | 卡片详情地址 |
 | --- | --- | --- |
 | 小游戏 | `da-quan` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/>（完整玩家手册；[人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-quan/play/)） |
+| 小游戏 | `da-qiang` | <https://satsuki-nozomu.github.io/satsuki-no-project/games/da-qiang/>（完整游戏介绍与手册；[人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-qiang/play/)） |
 | 小工具 | `linear-system-solver` | <https://satsuki-nozomu.github.io/satsuki-no-project/tools/linear-system-solver/> |
 | hap项目 | `ebookreader` | <https://satsuki-nozomu.github.io/satsuki-no-project/hap-projects/ebookreader/> |
 
@@ -42,6 +43,9 @@ satsuki_no_project/
 │  ├─ da-quan/
 │  │  ├─ index.html            # 《打拳》卡片详情：完整规则手册（由构建脚本生成）
 │  │  └─ play/index.html       # 《打拳》本地人机对战（由构建脚本生成）
+│  ├─ da-qiang/
+│  │  ├─ index.html            # 《打枪》卡片详情：完整游戏手册（由构建脚本生成）
+│  │  └─ play/index.html       # 《打枪》本地人机对战（由构建脚本生成）
 ├─ tools/
 │  ├─ index.html               # 小工具卡片列表
 │  └─ linear-system-solver/
@@ -61,16 +65,23 @@ satsuki_no_project/
 │  ├─ css/style.css            # 全站样式、主题、蒙板、响应式
 │  ├─ js/site.js               # 主题、菜单、目录高亮
 │  ├─ games/punch/             # 《打拳》：rules.js / ai.js / controller.js / ui.js / punch.css
+│  ├─ games/gun/               # 《打枪》：gun-rules.js / gun-ai.js / gun-controller.js / gun-ui.js / gun.css
 │  └─ tools/linear-system-solver/  # 求解器：linear-solver.js / cases.js / verifier.js / ui.js / linear-solver.css
 ├─ games-src/punch/
 │  ├─ manual.md                # 当前完整玩家手册（365 行）
 │  ├─ play-body.html           # 对战页正文模板
 │  └─ rule-notes.json          # 仓库内维护口径记录（不渲染到公开规则页）
+├─ games-src/gun/
+│  ├─ manual.md                # 当前完整玩家手册（258 行）
+│  ├─ play-body.html           # 对战页正文模板
+│  └─ rule-notes.json          # 仓库内维护口径记录（不渲染到公开规则页）
 ├─ tools-src/linear-system-solver/body.html # 求解器页面正文模板
 ├─ tests/punch.test.cjs        # 规则 / AI / 控制器测试（仅开发用 Node，不是站点依赖）
+├─ tests/gun.test.cjs          # 《打枪》规则 / AI / 控制器测试（仅开发用 Node）
 ├─ tests/linear-solver.test.cjs # 求解器算法、步骤轨迹与数据核验（仅开发用 Node）
 ├─ docs/LINEAR_SOLVER_ANALYSIS.md # 附件 C++ 源码与测试结构分析、JS 移植差异
 ├─ docs/PUNCH_RULE_QUESTIONS.md# 仓库内维护者口径记录（不渲染到公开站点）
+├─ docs/GUN_RULE_QUESTIONS.md  # 《打枪》规则解释、配置项与待确认问题（不渲染到公开站点）
 ├─ tools/
 │  ├─ build.py                 # 标准库静态生成脚本
 │  ├─ md_lite.py               # 手册 Markdown 子集的确定性转换
@@ -81,13 +92,13 @@ satsuki_no_project/
 └─ UPDATE_PROMPT_TEMPLATE.md   # 后续更新提示词模板
 ```
 
-生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是栏目与卡片文字的唯一内容源；《打拳》的完整手册唯一来源是 `games-src/punch/manual.md`；求解器的页面模板在 `tools-src/linear-system-solver/body.html`，算法、用例与交互分别在 `assets/tools/linear-system-solver/` 的本地 JS 中。HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
+生成出来的 HTML 顶部都带有“请修改数据文件，不要直接编辑本页”的提示。`data/*.js` 是栏目与卡片文字的唯一内容源；《打拳》与《打枪》的完整手册唯一来源分别是 `games-src/punch/manual.md` 与 `games-src/gun/manual.md`；求解器的页面模板在 `tools-src/linear-system-solver/body.html`，算法、用例与交互分别在 `assets/tools/linear-system-solver/` 的本地 JS 中。HTML、静态详情目录与 `.build-manifest.json` 由 `tools/build.py` 生成并提交到仓库，因此离线双击也能直接使用。
 
 ## 设计与技术
 
 - 结构参考了 OI Wiki 的文档分栏、左侧导航、右侧目录和琥珀色竖线强调，以及 Whale's Garden 的栏目卡片呈现与“列表 → 静态详情”的访问逻辑；**站点文案、图形、样式和代码均为本站原创**，真实项目《みゃー姉》的信息按其公开仓库的 README 与发行说明整理，没有复制参考站的文案、题目、项目名或素材。
 - 全站无搜索框、无搜索逻辑、无 React/Vue/Next、无 npm/Node 构建链、无外部 CDN、无外部字体或图标库、无统计/追踪脚本。
-- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》对战与《线性方程组求解器》的本地计算外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。两者都是本地原生 JavaScript，不联网；关闭 JavaScript 仍能读静态介绍，对战页会提示需要启用 JavaScript，求解器无法计算与展示步骤。
+- 所有正文、导航、卡片和卡片详情都是构建时写好的静态 HTML；除《打拳》《打枪》对战与《线性方程组求解器》的本地计算外，JavaScript 只做渐进增强（主题切换、菜单开合、目录高亮）。这些交互都用本地原生 JavaScript，不联网；关闭 JavaScript 仍能读静态介绍，对战页会提示需要启用 JavaScript，求解器无法计算与展示步骤。
 - **公开页面只呈现成品说明**：任何会渲染到网站上的文案（`data/*.js`、页面模板、交互 JS 中的状态与无障碍文案）不得写“开发中/交付中”、附件或内部测试文件来源、“写死/回归测试”、待确认问题、内部实现口径等。来源分析、维护约定和测试说明只留在 `README.md`、`AGENTS.md`、`docs/` 与 `tests/`。发布前用 `tests/test_site.py` 的公开文案检查扫描生成 HTML。
 - 栏目地址为 `/<栏目slug>/`，卡片地址为 `/<栏目slug>/<卡片slug>/`，全部是真实目录中的 `index.html`，不使用 History API，也没有服务端路由。
 - 内部链接、样式、脚本和壁纸全部使用相对路径；`data/site.js` 中仍保留固定配置 `basePath: "/satsuki-no-project"`，用于静态 404 页与本地预览。没有在内部链接里硬编码 GitHub 用户名或完整域名。
@@ -139,6 +150,24 @@ python tools/build.py --output _site   # 生成干净的上线目录（CI 使用
 ```powershell
 node tests/punch.test.cjs
 python tests/test_site.py
+```
+
+## 《打枪》本地人机对战
+
+- 入口：<https://satsuki-nozomu.github.io/satsuki-no-project/games/da-qiang/>（游戏介绍、完整手册与 15 条 FAQ）与 [人机对战](https://satsuki-nozomu.github.io/satsuki-no-project/games/da-qiang/play/)。
+- 玩法：1 名人类玩家 + 1–6 个机器人（默认 3）。1 个机器人是双人模式，2–6 个机器人是多人模式；机器人难度为简单 / 普通 / 困难三档，默认普通。每局所有人初始 1 条命、0 发子弹；子弹库存与存活状态跨回合保留到本局结束，重开新局全部重置。
+- 行动：每回合所有存活玩家同时秘密提交攒子弹、普通防御、超级防御、射击或投弹。普通子弹先按每一对玩家抵消，再对每个目标取剩余最大值；普通防御挡不超过 3 发，双人模式的超级防御只挡恰好 4 发、多人模式挡 1–4 发；5 发可直接投弹，炸弹无视防御，成功投弹者用自己的投弹抵消所有对己炸弹伤害。
+- 结构：`assets/games/gun/gun-rules.js` 是纯规则引擎（无 DOM、可在 Node `require`），包含合法行动生成、逐对抵消、最大值、防御判定、炸弹抵消、逐步结算快照、排名与重开；`gun-ai.js` 只用公开状态和合法动作，简单为贪心评估，普通加入威胁 / 防守 / 抵消评估，困难在候选合法动作上做 1 步同回合前瞻；`gun-controller.js` 在人类提交前隐藏保存机器人行动，提交后逐步骤回放；`gun-ui.js` 只做 DOM 渲染、射击弹窗、设置与计时器。对战页由 `games-src/gun/play-body.html` 模板构建。
+- 手册：`games-src/gun/manual.md` 有 8 章、7 张表格（39 行表体）与 15 条 FAQ；`tools/build.py` 的 `render_gun_rulebook()` 将其渲染为由 8 个 `<details>` 组成的可折叠章节，标题、表格在移动端可在容器内横向滚动。公开页只呈现游戏手册与游戏说明，不显示内部口径或待确认清单。
+- 设置与进度：机器人数量、难度、“加速”以及高级规则选项写入浏览器 `localStorage`（键 `satsuki-gun-settings-v1`）。对局只在内存中；页面会提示刷新、关闭或离开会丢失进度，并在刷新 / 关闭 / 站内跳转 / 重开 / 结束前确认。人类操作全部通过只展示当前合法行动类别的按钮与射击弹窗完成；机器人的具体行动在人类提交前不公开，提交后统一公开并分步结算，默认约 0.9 秒一步、加速约 0.26 秒一步。
+- 规则解释：`assets/games/gun/gun-rules.js` 的 `DEFAULT_CONFIG` 提供 `modeBasis`（默认 `initial`：模式由开局总人数决定；可设 `active`：每轮按本轮开始时的存活人数判定双人 / 多人）与 `tieRankPolicy`（默认 `competition`，并列后按下一位名次跳号；可设 `dense`：并列后名次紧邻）。设置区的“高级规则选项”可以在开局前切换这两项；维护者口径、未明确点与待确认问题记录在 [docs/GUN_RULE_QUESTIONS.md](docs/GUN_RULE_QUESTIONS.md) 与 `games-src/gun/rule-notes.json`，不会渲染到公开页面。
+- 验证命令（Node 仅本地开发使用，站点运行不依赖 Node / npm / 构建链）：
+
+```powershell
+node tests/gun.test.cjs
+node tests/punch.test.cjs
+python tests/test_site.py
+python tools/build.py --check
 ```
 
 ## 小工具：《线性方程组求解器》
@@ -276,7 +305,7 @@ python tools/build.py --check
 | `notes` | 笔记条目字符串数组（至少一条） |
 | `externalUrl` | 可留空 `""`，或完整 `https://...` 外链；有外链时卡片和详情页同时出现“打开外链”，静态详情页仍然保留 |
 | `entryNote` | 详情页“项目入口”的说明文字 |
-| `gameId` | 可选，目前只支持 `"punch"`。带此值的卡片会多出“开始对战”、玩家手册与本机对战页 `games/<slug>/play/`；普通卡片不要填写 |
+| `gameId` | 可选，目前支持 `"punch"`（《打拳》）与 `"gun"`（《打枪》）。带此值的卡片会多出“开始对战”、玩家手册 / 游戏介绍与本机对战页 `games/<slug>/play/`；普通卡片不要填写 |
 | `toolId` | 可选，目前只支持 `"linear-system-solver"`。带此值的卡片使用 `tools-src/linear-system-solver/body.html` 生成交互工具页；普通卡片不要填写 |
 
 完成数据修改后，在仓库根目录执行：
@@ -291,10 +320,10 @@ python tools/build.py --check
 - 列表页：`games/index.html`、`tools/index.html` 或 `hap-projects/index.html`；
 - 详情页：`games/<卡片slug>/index.html`、`tools/<卡片slug>/index.html` 或 `hap-projects/<卡片slug>/index.html`；
 - 线上地址：`https://satsuki-nozomu.github.io/satsuki-no-project/games/<卡片slug>/`、`.../tools/<卡片slug>/` 或 `.../hap-projects/<卡片slug>/`。
-- `gameId: "punch"` 的卡片还会生成 `games/da-quan/play/index.html`；编辑器中对 `games-src/punch/` 的修改不会直接改写手册，仍由同一个构建脚本嵌入规则页。
+- `gameId: "punch"` 的卡片还会生成 `games/da-quan/play/index.html`；`gameId: "gun"` 的卡片还会生成 `games/da-qiang/play/index.html`。对 `games-src/punch/` 或 `games-src/gun/` 的手册修改不会直接改生成页，仍由同一个构建脚本嵌入规则页。
 - `toolId: "linear-system-solver"` 的卡片会用 `tools-src/linear-system-solver/body.html` 生成带交互的静态工具页；若新增另一种工具类型，需要扩展 `tools/build.py` 的 `validate_category()`、`render_linear_solver_page()`（或新增对应的渲染函数）与 `build_html_outputs()` 的分支。
 
-**不要直接编辑生成的 `index.html`、`games/index.html`、`tools/index.html`、`hap-projects/index.html`、`games|tools|hap-projects/<slug>/index.html` 或 `games/da-quan/play/index.html`**，下次构建会覆盖。新增、修改、删除普通卡片只需要改数据文件后重跑构建；《打拳》还要改 `games-src/punch/` 与 `assets/games/punch/` 的源文件；求解器还要改 `tools-src/linear-system-solver/` 与 `assets/tools/linear-system-solver/` 的源文件。
+**不要直接编辑生成的 `index.html`、`games/index.html`、`tools/index.html`、`hap-projects/index.html`、`games|tools|hap-projects/<slug>/index.html`、`games/da-quan/play/index.html` 或 `games/da-qiang/play/index.html`**，下次构建会覆盖。新增、修改、删除普通卡片只需要改数据文件后重跑构建；《打拳》还要改 `games-src/punch/` 与 `assets/games/punch/` 的源文件，《打枪》还要改 `games-src/gun/` 与 `assets/games/gun/` 的源文件；求解器还要改 `tools-src/linear-system-solver/` 与 `assets/tools/linear-system-solver/` 的源文件。
 
 ### 如何新增小工具算法 / 测试用例
 
@@ -367,6 +396,7 @@ gh run view --log-failed
 - [ ] 本地双击 `index.html` 能看到正文和壁纸；或 `python tools/preview.py` 在 `/satsuki-no-project/` 路径下可打开栏目与卡片。
 - [ ] 新卡片的 `<栏目slug>/index.html` 列表与 `<栏目slug>/<卡片slug>/index.html` 详情页存在；顶部导航高亮对应栏目。
 - [ ] 若改动《打拳》：`node tests/punch.test.cjs` 全部通过，公开规则页仍只包含完整手册（5 张规则表 / 40 条 FAQ），不含开发或交付说明；本机与窄屏对战流程、丢失进度提示和设置保存正常；飞机装弹只能在地面、困难模式金指失败按淘汰顺序掉级、日志位于棋盘上方、多人机器人多胜时可逐条播放/跳过，玩家卡同时显示可用武器。
+- [ ] 若改动《打枪》：`node tests/gun.test.cjs` 全部通过，公开介绍页完整保留 8 章、7 张表格与 15 条 FAQ，章节可折叠、窄屏表格可横向滚动；结算顺序、超级防御范围、炸弹抵消、同回合并列与重开均通过测试；人类只能提交合法行动，机器人不会提前读取秘密选择，分步结算、加速与设置保存正常。
 - [ ] 若改动《线性方程组求解器》：`node tests/linear-solver.test.cjs` 全部通过；页面“运行测试用例”显示 20 / 20，通过/失败归因与 `docs/LINEAR_SOLVER_ANALYSIS.md` 一致；逐步回放和 8×8 矩阵的窄屏横向滚动可用。
 - [ ] 窄屏（≤760px）卡片自动堆叠、无横向滚动条。
 - [ ] `git status` 已包含数据、生成页与必要的预览图；没有把 `.tools/`、`_site/`、token 加入提交。

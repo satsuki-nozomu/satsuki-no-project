@@ -1,0 +1,176 @@
+<main id="main-content" class="site-main page-stage punch-page gun-page">
+  <div class="container punch-container gun-container">
+    {{BREADCRUMBS}}
+    {{GAME_TABS}}
+
+    <header class="punch-hero gun-hero panel">
+      <div class="punch-hero__copy">
+        <p class="eyebrow">MINI GAMES / GUN · LOCAL PLAY</p>
+        <h1>打枪 <span class="punch-hero__tag">人机对战</span></h1>
+        <p class="punch-hero__lead">所有人同时秘密提交行动，随后统一公开结算。攒子弹、普通防御、超级防御、射击与投弹——在子弹库存和生命都只有一次的战场上走到最后。</p>
+        <ul class="punch-hero__badges" aria-label="对战特性">
+          <li>1 名人类玩家</li>
+          <li>1–6 个机器人</li>
+          <li>同时提交 · 统一结算</li>
+          <li>本地运行</li>
+        </ul>
+      </div>
+      <div class="punch-hero__seal" aria-hidden="true">
+        <span>枪</span>
+        <small>LOCAL / SIMUL</small>
+      </div>
+    </header>
+
+    <noscript>
+      <div class="punch-noscript panel">人机对战需要启用 JavaScript。你仍然可以返回<a href="../">《打枪》游戏介绍</a>阅读完整规则。</div>
+    </noscript>
+
+    <section class="punch-setup panel" id="gun-setup" aria-labelledby="gun-setup-title">
+      <div class="punch-section-head">
+        <div>
+          <p class="section-kicker">MATCH SETUP</p>
+          <h2 id="gun-setup-title">开始一局</h2>
+        </div>
+        <a class="punch-text-link" href="../">先读游戏介绍 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="punch-setup__grid">
+        <label class="punch-field" for="gun-bot-count">
+          <span class="punch-field__label">机器人数量 <small>默认 3，可选 1–6</small></span>
+          <select id="gun-bot-count" name="gun-bot-count">
+            <option value="1">1 个机器人 · 双人模式</option>
+            <option value="2">2 个机器人 · 多人模式</option>
+            <option value="3" selected>3 个机器人 · 多人模式</option>
+            <option value="4">4 个机器人 · 多人模式</option>
+            <option value="5">5 个机器人 · 多人模式</option>
+            <option value="6">6 个机器人 · 多人模式</option>
+          </select>
+          <small class="punch-field__hint">1 个机器人 = 双人模式（共 2 人）；2–6 个机器人 = 多人模式（共 3 人及以上）。</small>
+        </label>
+        <label class="punch-field" for="gun-difficulty">
+          <span class="punch-field__label">机器人难度 <small>默认普通</small></span>
+          <select id="gun-difficulty" name="gun-difficulty">
+            <option value="easy">简单 · 贪心评估</option>
+            <option value="normal" selected>普通 · 贪心 + 威胁评估</option>
+            <option value="hard">困难 · 1 步前瞻</option>
+          </select>
+          <small class="punch-field__hint">三档都只从合法行动中选择，同分随机；困难会在公开状态上推演一轮可能结算。</small>
+        </label>
+        <div class="punch-field">
+          <span class="punch-field__label">结算节奏</span>
+          <label class="punch-switch" for="gun-setup-speed">
+            <input type="checkbox" id="gun-setup-speed" name="gun-setup-speed">
+            <span class="punch-switch__track" aria-hidden="true"></span>
+            <span>加速模式</span>
+          </label>
+          <small class="punch-field__hint">不加速时，公开行动与结算步骤会逐步显示；可随时在顶部再次切换。</small>
+        </div>
+      </div>
+      <details class="gun-rule-options">
+        <summary>高级规则选项 <small>模式判定与并列后的名次编号</small></summary>
+        <div class="gun-rule-options__grid">
+          <label class="punch-field" for="gun-mode-basis">
+            <span class="punch-field__label">模式判定</span>
+            <select id="gun-mode-basis" name="gun-mode-basis">
+              <option value="initial" selected>按开局总人数（默认）</option>
+              <option value="active">按本轮开始时的存活人数</option>
+            </select>
+            <small class="punch-field__hint">决定只剩 2 名玩家时，超级防御按双人还是多人范围处理。</small>
+          </label>
+          <label class="punch-field" for="gun-tie-rank">
+            <span class="punch-field__label">同回合并列后的名次编号</span>
+            <select id="gun-tie-rank" name="gun-tie-rank">
+              <option value="competition" selected>竞赛排名：并列后跳号（默认）</option>
+              <option value="dense">密集排名：并列后紧邻</option>
+            </select>
+            <small class="punch-field__hint">例：两人并列第 2 名时，下一组是第 4 名（竞赛）或第 3 名（密集）。</small>
+          </label>
+        </div>
+      </details>
+      <div class="punch-setup__actions">
+        <button class="btn btn--primary punch-start-btn" id="gun-start" type="button">开始对战 <span aria-hidden="true">→</span></button>
+        <p>对局只保存在当前页面内存中；刷新会重新开始，但本机会记住机器人数量、难度与加速设置。</p>
+      </div>
+    </section>
+
+    <section class="punch-arena" id="gun-arena" aria-label="《打枪》对战区" hidden>
+      <div class="punch-toolbar panel gun-toolbar">
+        <div class="punch-toolbar__turn">
+          <p class="eyebrow">CURRENT ROUND</p>
+          <h2 id="gun-round-label">第 1 回合</h2>
+          <p id="gun-phase-summary">等待你选择行动</p>
+        </div>
+        <div class="punch-toolbar__controls">
+          <label class="punch-switch punch-switch--compact" for="gun-speed-toggle">
+            <input type="checkbox" id="gun-speed-toggle">
+            <span class="punch-switch__track" aria-hidden="true"></span>
+            <span>加速</span>
+          </label>
+          <button type="button" class="btn btn--secondary punch-tool-btn" id="gun-restart">重新开始</button>
+          <button type="button" class="btn btn--secondary punch-tool-btn" id="gun-end">结束对局</button>
+        </div>
+      </div>
+
+      <p class="punch-progress-note" id="gun-progress-note" role="note">
+        <strong>对局进度不会保留</strong>
+        <span>对局只存在于当前页面。刷新、关闭或离开此页都会丢失当前进度；机器人数量、难度与加速设置会保留在本机。</span>
+      </p>
+
+      <div class="gun-grid">
+        <div class="gun-main">
+          <section class="punch-panel gun-command" id="gun-command" aria-labelledby="gun-command-title">
+            <div class="punch-panel__head">
+              <div>
+                <p class="section-kicker">YOUR ACTION</p>
+                <h2 id="gun-command-title">当前行动</h2>
+              </div>
+              <span class="punch-panel__hint" id="gun-command-hint">所有人同时提交，统一公开结算</span>
+            </div>
+            <div id="gun-command-body"></div>
+          </section>
+
+          <section class="punch-panel gun-log-panel" aria-labelledby="gun-log-title">
+            <div class="punch-panel__head">
+              <div>
+                <p class="section-kicker">MATCH LOG</p>
+                <h2 id="gun-log-title">行动日志</h2>
+              </div>
+              <span class="punch-panel__hint">最新记录在下方</span>
+            </div>
+            <ol id="gun-log" class="punch-log gun-log" role="log" aria-live="polite" aria-label="行动日志"></ol>
+          </section>
+        </div>
+
+        <section class="punch-panel gun-players" id="gun-players" aria-labelledby="gun-players-title">
+          <div class="punch-panel__head">
+            <div>
+              <p class="section-kicker">PLAYERS</p>
+              <h2 id="gun-players-title">玩家状态</h2>
+            </div>
+            <span class="punch-panel__hint">存活 · 子弹库存 · 本回合行动</span>
+          </div>
+          <div id="gun-players-body"></div>
+        </section>
+      </div>
+    </section>
+
+    <dialog id="gun-shoot-dialog" class="punch-dialog gun-dialog" aria-labelledby="gun-shoot-title">
+      <div class="punch-dialog__inner gun-dialog__inner">
+        <div class="punch-dialog__head">
+          <div>
+            <p class="eyebrow">SHOOT</p>
+            <h2 id="gun-shoot-title">分配射击子弹</h2>
+          </div>
+          <button type="button" class="punch-dialog__close" id="gun-shoot-close" aria-label="关闭射击窗口">×</button>
+        </div>
+        <p class="punch-dialog__hint gun-dialog__hint" id="gun-shoot-hint"></p>
+        <div class="gun-shoot-options" id="gun-shoot-options"></div>
+        <p class="gun-shoot-total" id="gun-shoot-total"></p>
+        <p class="gun-input-error" id="gun-shoot-error" role="alert" hidden></p>
+        <div class="gun-dialog__actions">
+          <button type="button" class="btn btn--secondary" id="gun-shoot-cancel">取消</button>
+          <button type="button" class="btn btn--primary" id="gun-shoot-confirm" disabled>确认射击</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</main>
